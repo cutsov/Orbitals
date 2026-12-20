@@ -8,5 +8,16 @@
             "color":"#ff8800",
             "angle": "0"
         }
+    },
+
+    "Erekir":{
+        "id": 1,
+        "sprite_directory": "assets/planets/erekir.png",
+        "orbit_settings": {
+            "size": "200",
+            "ellipse": "0",
+            "color":"#ff8800",
+            "angle": "0"
+        }
     }
 }
