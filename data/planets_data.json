@@ -2,10 +2,10 @@
     "Pyros":{
         "id": 0,
         "sprite_directory": "assets/planets/pyros.png",
-        "color":"#ff8800",
         "orbit_settings": {
             "size": "100",
             "ellipse": "0",
+            "color":"#ff8800",
             "angle": "0"
         }
     }
