@@ -1,7 +1,7 @@
 {
     "Pyros":{
         "id": 0,
-        "sprite_directory": "assets/planets/pyros.png",
+        "sprite_directory": "assets/planets_assets/pyros.svg",
         "orbit_settings": {
             "size": "100",
             "ellipse": "0",
@@ -12,7 +12,7 @@
 
     "Erekir":{
         "id": 1,
-        "sprite_directory": "assets/planets/erekir.png",
+        "sprite_directory": "assets/planets_assets/erekir.svg",
         "orbit_settings": {
             "size": "200",
             "ellipse": "0",
