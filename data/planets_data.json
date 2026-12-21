@@ -1,22 +1,30 @@
 {
-    "Pyros":{
+    "Erekir":{
         "id": 0,
-        "sprite_directory": "assets/planets_assets/pyros.svg",
+        "sprite_directory": "assets/planets_assets/erekir.svg",
+        "planet_settings": {
+            "size": 5,
+            "speed": 1
+        },
         "orbit_settings": {
             "size": "100",
             "ellipse": "0",
-            "color":"#ff8800",
+            "color":"#b8522a",
             "angle": "0"
         }
     },
 
-    "Erekir":{
+    "Pyros":{
         "id": 1,
-        "sprite_directory": "assets/planets_assets/erekir.svg",
+        "sprite_directory": "assets/planets_assets/pyros.svg",
+        "planet_settings": {
+            "size": 5,
+            "speed": 0.9
+        },
         "orbit_settings": {
             "size": "200",
             "ellipse": "0",
-            "color":"#ff8800",
+            "color":"#be2a2a",
             "angle": "0"
         }
     }
