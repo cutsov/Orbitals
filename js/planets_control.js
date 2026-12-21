@@ -1,9 +1,7 @@
 const planetsCanvas = document.getElementById('planets');
 const planetsCtx = planetsCanvas.getContext('2d');
 
-const PLANET_SIZE = 5;       // пкс
 const PLANET_SPRITE_CONTENT = 52; // сторона квадрата с самой планетой в центре спрайта (у SVG вокруг большие поля)
-const PLANET_SPEED = 1;      // радиан орбиты за секунду таймера
 
 let planets = {};            // name -> { data, image }
 
@@ -40,16 +38,18 @@ function drawPlanets(elapsed) {
         const { data, image } = planets[name];
         if (!image.complete || image.naturalWidth === 0) continue;
 
-        const pos = orbitPosition(data.orbit_settings, elapsed * PLANET_SPEED, cx, cy);
+        const planetSize = parseFloat(data.planet_settings.size);     // пкс
+        const planetSpeed = parseFloat(data.planet_settings.speed);   // радиан орбиты за секунду таймера
+        const pos = orbitPosition(data.orbit_settings, elapsed * planetSpeed, cx, cy);
         const sx = (image.naturalWidth - PLANET_SPRITE_CONTENT) / 2;
         const sy = (image.naturalHeight - PLANET_SPRITE_CONTENT) / 2;
         planetsCtx.drawImage(
             image,
             sx, sy, PLANET_SPRITE_CONTENT, PLANET_SPRITE_CONTENT,
-            pos.x - PLANET_SIZE / 2,
-            pos.y - PLANET_SIZE / 2,
-            PLANET_SIZE,
-            PLANET_SIZE
+            pos.x - planetSize / 2,
+            pos.y - planetSize / 2,
+            planetSize,
+            planetSize
         );
     }
 }
