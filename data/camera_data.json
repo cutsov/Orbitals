@@ -4,7 +4,12 @@
         "min": 1,
         "max": 6
     },
-    
+
+    "smoothing": {
+        "enabled": true,
+        "duration": 0.2
+    },
+
     "position_limits": {
         "x_min": -960,
         "x_max": 960,

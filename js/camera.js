@@ -7,6 +7,10 @@
 //   Если рамка меньше экрана при min зуме, зум автоматически ограничивается снизу, чтобы камера не вышла за рамку.
 // Чувствительность колёсика: config/game_settings.json -> camera_settings.sensitivity
 //   (экспоненциальный зум за единицу deltaY)
+// Плавность зума (data/camera_data.json -> smoothing):
+//   enabled  — включить плавный зум
+//   duration — длительность анимации в секундах (ease по sine, от старого зума к целевому)
+// Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/graphics_settings.json.
 // Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
 // разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
 const camera = {
@@ -16,6 +20,10 @@ const camera = {
     minZoom: 1,
     maxZoom: 1,
     speed: 0.0015,
+    smoothEnabled: true,
+    smoothDuration: 0.25,   // секунды
+    // текущая анимация зума: { from, to, t, cx, cy } (t — прошедшее время в секундах)
+    _anim: null,
     // рамка в координатах канваса (0..width, 0..height)
     left: 0, right: 0, top: 0, bottom: 0,
 
@@ -31,6 +39,36 @@ const camera = {
         this.zoom = Math.min(Math.max(this.maxZoom, minZoom), Math.max(minZoom, this.zoom));
         this.x = Math.min(-this.left * this.zoom, Math.max(graphics.width - this.right * this.zoom, this.x));
         this.y = Math.min(-this.top * this.zoom, Math.max(graphics.height - this.bottom * this.zoom, this.y));
+    },
+
+    // Ближайший допустимый зум (с учётом min/max и рамки)
+    _limitZoom(z) {
+        const fitZoom = Math.max(graphics.width / (this.right - this.left), graphics.height / (this.bottom - this.top));
+        const minZoom = Math.max(this.minZoom, fitZoom);
+        return Math.min(Math.max(this.maxZoom, minZoom), Math.max(minZoom, z));
+    },
+
+    // Запрос зума к точке экрана: плавно (по sine) или мгновенно
+    zoomTo(targetZoom, clientX, clientY) {
+        const to = this._limitZoom(targetZoom);
+        if (!this.smoothEnabled || this.smoothDuration <= 0) {
+            this._anim = null;
+            this.zoomAt(to, clientX, clientY);
+            return;
+        }
+        this._anim = { from: this.zoom, to, t: 0, cx: clientX, cy: clientY };
+    },
+
+    // Шаг анимации; вызывается из gameTimer.onTick
+    _tick(delta) {
+        const a = this._anim;
+        if (!a) return;
+        a.t += delta;
+        const p = Math.min(1, a.t / this.smoothDuration);
+        const e = Math.sin(p * Math.PI / 2);   // easeOutSine
+        // интерполяция в лог-пространстве — одинаковая скорость при приближении и отдалении
+        this.zoomAt(a.from * Math.pow(a.to / a.from, e), a.cx, a.cy);
+        if (p >= 1) this._anim = null;
     },
 
     _apply() {
@@ -65,6 +103,9 @@ Promise.all([
         camera.minZoom = Math.max(1, parseFloat(zl.min));
         camera.maxZoom = Math.max(camera.minZoom, parseFloat(zl.max));
         camera.speed = parseFloat(gameSettings.camera_settings.sensitivity);
+        const sm = data.smoothing || {};
+        camera.smoothEnabled = sm.enabled !== false;
+        camera.smoothDuration = Math.max(0, parseFloat(sm.duration ?? 0.25));
         camera.zoom = parseFloat(zl.initial);
         // стартовый зум — к центру карты
         const pl = data.position_limits;
@@ -84,8 +125,10 @@ Promise.all([
             event.preventDefault();
             // deltaMode 1 = строки (Firefox) -> примерно в пиксели
             const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-            camera.zoomAt(camera.zoom * Math.exp(-delta * camera.speed), event.clientX, event.clientY);
+            // накапливаем цель: несколько тиков колёсика подряд складываются
+            const base = camera._anim ? camera._anim.to : camera.zoom;
+            camera.zoomTo(base * Math.exp(-delta * camera.speed), event.clientX, event.clientY);
         }, { passive: false });
 
-        
+        gameTimer.onTick((elapsed, delta) => camera._tick(delta));
     });
