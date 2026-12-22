@@ -33,7 +33,7 @@
         "id": 2,
         "sprite_path": "assets/planets_assets/nova.svg",
         "planet_settings": {
-            "size": 3,
+            "size": 4,
             "speed": 0.8
         },
         "orbit_settings": {
@@ -48,7 +48,7 @@
         "id": 3,
         "sprite_path": "assets/planets_assets/serpulo.svg",
         "planet_settings": {
-            "size": 3,
+            "size": 4.5,
             "speed": 0.7
         },
         "orbit_settings": {
@@ -78,7 +78,7 @@
         "id": 5,
         "sprite_path": "assets/planets_assets/jupiter.svg",
         "planet_settings": {
-            "size": 3,
+            "size": 9,
             "speed": 0.5
         },
         "orbit_settings": {
