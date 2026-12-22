@@ -5,9 +5,6 @@ let planetsData = {};
 let orbitSettings = { width: 1, transparency: 0 };
 
 function drawOrbits() {
-    orbitsCanvas.width = window.innerWidth;
-    orbitsCanvas.height = window.innerHeight;
-
     const cx = orbitsCanvas.width / 2;
     const cy = orbitsCanvas.height / 2;
 
@@ -34,7 +31,8 @@ function drawOrbits() {
 
 Promise.all([
     fetch('data/planets_data.json').then(response => response.json()),
-    fetch('game_settings.json').then(response => response.json())
+    fetch('config/game_settings.json').then(response => response.json()),
+    graphics.ready   // размер канваса задаёт graphics.js
 ]).then(([planets, gameSettings]) => {
     planetsData = planets;
     const os = gameSettings.orbit_settings;
@@ -42,5 +40,3 @@ Promise.all([
     orbitSettings.transparency = Math.min(100, Math.max(0, parseFloat(os.transparency)));
     drawOrbits();
 });
-
-window.addEventListener('resize', drawOrbits);

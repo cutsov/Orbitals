@@ -5,6 +5,7 @@ const gameTimer = {
     running: true,
     listeners: [],
     _last: null,
+    maxFps: 0,         // 0 = без ограничения; выставляется в graphics.js
 
     onTick(callback) {
         this.listeners.push(callback);
@@ -24,6 +25,11 @@ const gameTimer = {
 
     _frame(now) {
         if (this._last === null) this._last = now;
+        // допуск 2 мс, чтобы джиттер rAF не отбрасывал кадры при maxFps ≈ частоте монитора
+        if (this.maxFps > 0 && now - this._last < 1000 / this.maxFps - 2) {
+            requestAnimationFrame(t => this._frame(t));
+            return;
+        }
         const delta = (now - this._last) / 1000;
         this._last = now;
 

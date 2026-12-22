@@ -5,11 +5,6 @@ const PLANET_SPRITE_CONTENT = 52; // сторона квадрата с само
 
 let planets = {};            // name -> { data, image }
 
-function resizePlanets() {
-    planetsCanvas.width = window.innerWidth;
-    planetsCanvas.height = window.innerHeight;
-}
-
 // Позиция точки на орбите (та же эллипсная формула, что и в orbits.js)
 function orbitPosition(settings, t, cx, cy) {
     const size = parseFloat(settings.size);
@@ -54,16 +49,13 @@ function drawPlanets(elapsed) {
     }
 }
 
-fetch('data/planets_data.json')
-    .then(response => response.json())
-    .then(data => {
+// размер канваса задаёт graphics.js
+Promise.all([fetch('data/planets_data.json').then(response => response.json()), graphics.ready])
+    .then(([data]) => {
         for (const name in data) {
             const image = new Image();
             image.src = data[name].sprite_directory;
             planets[name] = { data: data[name], image };
         }
-        resizePlanets();
         gameTimer.onTick(drawPlanets);
     });
-
-window.addEventListener('resize', resizePlanets);
