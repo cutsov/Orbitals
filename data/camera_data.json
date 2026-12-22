@@ -3,5 +3,12 @@
         "initial": 1,
         "min": 1,
         "max": 6
+    },
+    
+    "position_limits": {
+        "x_min": -960,
+        "x_max": 960,
+        "y_min": -540,
+        "y_max": 540
     }
 }

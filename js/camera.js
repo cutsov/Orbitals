@@ -2,10 +2,13 @@
 //   initial — стартовый зум
 //   min     — минимальный зум (1 = карта целиком; меньше 1 не имеет смысла — камера выйдет за карту)
 //   max     — максимальный зум
+// Границы камеры (data/camera_data.json -> position_limits), в пикселях карты, начало координат — центр (солнце):
+//   x_min, x_max, y_min, y_max — рамка, за которую не может выйти видимая область.
+//   Если рамка меньше экрана при min зуме, зум автоматически ограничивается снизу, чтобы камера не вышла за рамку.
 // Чувствительность колёсика: config/game_settings.json -> camera_settings.sensitivity
 //   (экспоненциальный зум за единицу deltaY)
 // Камера двигает/масштабирует CSS-трансформом все канвасы сразу, остальные скрипты ничего не знают о ней.
-// Карта = область канвасов (graphics.width x graphics.height); вид никогда не выходит за её края.
+// Канвасы имеют размер graphics.width x graphics.height; вид никогда не выходит за рамку position_limits.
 const camera = {
     zoom: 1,
     x: 0,            // смещение карты в пикселях карты (всегда <= 0)
@@ -13,6 +16,8 @@ const camera = {
     minZoom: 1,
     maxZoom: 1,
     speed: 0.0015,
+    // рамка в координатах канваса (0..width, 0..height)
+    left: 0, right: 0, top: 0, bottom: 0,
 
     // Масштаб «пиксель карты -> CSS-пиксель» и положение карты на экране (как в graphics.fitToWindow)
     _view() {
@@ -26,9 +31,12 @@ const camera = {
 
     // Не даёт вылезти за границы карты
     _clamp() {
-        this.zoom = Math.min(this.maxZoom, Math.max(this.minZoom, this.zoom));
-        this.x = Math.min(0, Math.max(graphics.width * (1 - this.zoom), this.x));
-        this.y = Math.min(0, Math.max(graphics.height * (1 - this.zoom), this.y));
+        // минимальный зум, при котором экран целиком помещается в рамку
+        const fitZoom = Math.max(graphics.width / (this.right - this.left), graphics.height / (this.bottom - this.top));
+        const minZoom = Math.max(this.minZoom, fitZoom);
+        this.zoom = Math.min(Math.max(this.maxZoom, minZoom), Math.max(minZoom, this.zoom));
+        this.x = Math.min(-this.left * this.zoom, Math.max(graphics.width - this.right * this.zoom, this.x));
+        this.y = Math.min(-this.top * this.zoom, Math.max(graphics.height - this.bottom * this.zoom, this.y));
     },
 
     _apply() {
@@ -46,6 +54,7 @@ const camera = {
         // точка под курсором в пикселях карты (в границах карты)
         const mx = Math.min(graphics.width, Math.max(0, (clientX - left) / scale));
         const my = Math.min(graphics.height, Math.max(0, (clientY - top) / scale));
+        // (mx, my) — экранные координаты в пикселях карты; ниже зум держит эту точку на месте
 
         const old = this.zoom;
         this.zoom = newZoom;
@@ -69,8 +78,16 @@ Promise.all([
         camera.speed = parseFloat(gameSettings.camera_settings.sensitivity);
         camera.zoom = parseFloat(zl.initial);
         // стартовый зум — к центру карты
-        camera.x = graphics.width * (1 - camera.zoom) / 2;
-        camera.y = graphics.height * (1 - camera.zoom) / 2;
+        const pl = data.position_limits;
+        const cx = graphics.width / 2, cy = graphics.height / 2;
+        const px = v => parseFloat(v);
+        camera.left = Math.max(0, cx + px(pl.x_min));
+        camera.right = Math.min(graphics.width, cx + px(pl.x_max));
+        camera.top = Math.max(0, cy + px(pl.y_min));
+        camera.bottom = Math.min(graphics.height, cy + px(pl.y_max));
+        // центр рамки в центре экрана
+        camera.x = graphics.width / 2 - camera.zoom * (camera.left + camera.right) / 2;
+        camera.y = graphics.height / 2 - camera.zoom * (camera.top + camera.bottom) / 2;
         camera._clamp();
         camera._apply();
 
