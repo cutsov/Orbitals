@@ -1,6 +1,7 @@
 {
     "Erekir":{
         "id": 0,
+        "playable": true,
         "sprite_path": "assets/planets_assets/erekir.svg",
         "planet_settings": {
             "size": 4,
@@ -16,6 +17,7 @@
 
     "Pyros":{
         "id": 1,
+        "playable": false,
         "sprite_path": "assets/planets_assets/pyros.svg",
         "planet_settings": {
             "size": 3,
@@ -31,6 +33,7 @@
 
     "Nova":{
         "id": 2,
+        "playable": false,
         "sprite_path": "assets/planets_assets/nova.svg",
         "planet_settings": {
             "size": 4,
@@ -46,6 +49,7 @@
 
     "Serpulo":{
         "id": 3,
+        "playable": true,
         "sprite_path": "assets/planets_assets/serpulo.svg",
         "planet_settings": {
             "size": 4.5,
@@ -61,6 +65,7 @@
 
     "Astra":{
         "id": 4,
+        "playable": false,
         "sprite_path": "assets/planets_assets/astra.svg",
         "planet_settings": {
             "size": 3,
@@ -76,6 +81,7 @@
 
     "Jupiter":{
         "id": 5,
+        "playable": false,
         "sprite_path": "assets/planets_assets/jupiter.svg",
         "planet_settings": {
             "size": 9,
