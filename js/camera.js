@@ -12,7 +12,7 @@
 //   duration — длительность анимации в секундах (ease по sine, от старого зума к целевому)
 //   mode     — режим плавности: "in" (медленный старт), "out" (медленное завершение), "in_out" (оба)
 // Перетаскивание: зажать левую кнопку мыши и тянуть — карта двигается за курсором, в пределах position_limits.
-// Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/graphics_settings.json.
+// Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/game_settings.json -> graphics_settings.
 // Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
 // разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
 const camera = {

@@ -3,7 +3,13 @@
         "transparency": 50,
         "width": 0.9
     },
+
     "camera_settings": {
         "sensitivity": 0.00075
+    },
+
+    "graphics_settings": {
+        "resolution": "1920x1080",
+        "max_fps": 60
     }
 }

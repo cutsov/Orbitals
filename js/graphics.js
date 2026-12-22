@@ -1,4 +1,4 @@
-// Графические настройки проекта (config/graphics_settings.json):
+// Графические настройки проекта (config/game_settings.json -> graphics_settings):
 //   resolution — размер КАРТЫ в «пикселях карты», формат "ШИРИНАxВЫСОТА" (игровые координаты)
 //   max_fps    — ограничение частоты кадров
 //
@@ -83,9 +83,10 @@ const graphics = {
     }
 };
 
-graphics.ready = fetch('config/graphics_settings.json')
+graphics.ready = fetch('config/game_settings.json')
     .then(response => response.json())
-    .then(settings => {
+    .then(gameSettings => {
+        const settings = gameSettings.graphics_settings;
         const [width, height] = String(settings.resolution).toLowerCase().split('x').map(Number);
         if (!(width > 0 && height > 0)) throw new Error('graphics_settings: некорректное resolution "' + settings.resolution + '"');
         graphics.width = width;
