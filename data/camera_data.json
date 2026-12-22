@@ -1,0 +1,8 @@
+{
+    "zoom_settings": {
+        "initial": 1,
+        "min": 1,
+        "max": 6,
+        "speed": 0.0015
+    }
+}
