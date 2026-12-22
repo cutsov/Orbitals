@@ -11,6 +11,7 @@
 //   enabled  — включить плавный зум
 //   duration — длительность анимации в секундах (ease по sine, от старого зума к целевому)
 //   mode     — режим плавности: "in" (медленный старт), "out" (медленное завершение), "in_out" (оба)
+// Перетаскивание: зажать левую кнопку мыши и тянуть — карта двигается за курсором, в пределах position_limits.
 // Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/graphics_settings.json.
 // Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
 // разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
@@ -135,6 +136,28 @@ Promise.all([
             const base = camera._anim ? camera._anim.to : camera.zoom;
             camera.zoomTo(base * Math.exp(-delta * camera.speed), event.clientX, event.clientY);
         }, { passive: false });
+
+        // Перетаскивание: зажатая левая кнопка мыши двигает карту; границы держит _clamp (position_limits)
+        let drag = null;
+        window.addEventListener('pointerdown', event => {
+            if (event.button !== 0) return;
+            drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        });
+        window.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const { scale } = camera._view();
+            camera.x += (event.clientX - drag.x) / scale;
+            camera.y += (event.clientY - drag.y) / scale;
+            drag.x = event.clientX;
+            drag.y = event.clientY;
+            camera._clamp();
+            camera._apply();
+        });
+        const endDrag = event => {
+            if (drag && event.pointerId === drag.id) drag = null;
+        };
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
 
         gameTimer.onTick((elapsed, delta) => camera._tick(delta));
     });
