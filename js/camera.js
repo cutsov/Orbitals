@@ -7,8 +7,8 @@
 //   Если рамка меньше экрана при min зуме, зум автоматически ограничивается снизу, чтобы камера не вышла за рамку.
 // Чувствительность колёсика: config/game_settings.json -> camera_settings.sensitivity
 //   (экспоненциальный зум за единицу deltaY)
-// Камера двигает/масштабирует CSS-трансформом все канвасы сразу, остальные скрипты ничего не знают о ней.
-// Канвасы имеют размер graphics.width x graphics.height; вид никогда не выходит за рамку position_limits.
+// Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
+// разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
 const camera = {
     zoom: 1,
     x: 0,            // смещение карты в пикселях карты (всегда <= 0)
@@ -19,14 +19,8 @@ const camera = {
     // рамка в координатах канваса (0..width, 0..height)
     left: 0, right: 0, top: 0, bottom: 0,
 
-    // Масштаб «пиксель карты -> CSS-пиксель» и положение карты на экране (как в graphics.fitToWindow)
     _view() {
-        const scale = Math.min(window.innerWidth / graphics.width, window.innerHeight / graphics.height);
-        return {
-            scale,
-            left: (window.innerWidth - graphics.width * scale) / 2,
-            top: (window.innerHeight - graphics.height * scale) / 2
-        };
+        return graphics.layout();
     },
 
     // Не даёт вылезти за границы карты
@@ -40,12 +34,7 @@ const camera = {
     },
 
     _apply() {
-        const { scale } = this._view();
-        const transform = `translate(${this.x * scale}px, ${this.y * scale}px) scale(${this.zoom})`;
-        for (const canvas of graphics.canvases) {
-            canvas.style.transformOrigin = '0 0';
-            canvas.style.transform = transform;
-        }
+        graphics.setView(this.zoom, this.x, this.y);
     },
 
     // Зум к точке экрана (clientX, clientY): точка под курсором остаётся на месте
@@ -98,5 +87,5 @@ Promise.all([
             camera.zoomAt(camera.zoom * Math.exp(-delta * camera.speed), event.clientX, event.clientY);
         }, { passive: false });
 
-        window.addEventListener('resize', () => camera._apply());
+        
     });

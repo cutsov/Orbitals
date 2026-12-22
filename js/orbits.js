@@ -5,8 +5,9 @@ let planetsData = {};
 let orbitSettings = { width: 1, transparency: 0 };
 
 function drawOrbits() {
-    const cx = orbitsCanvas.width / 2;
-    const cy = orbitsCanvas.height / 2;
+    graphics.beginFrame(orbitsCtx);
+    const cx = graphics.width / 2;
+    const cy = graphics.height / 2;
 
     orbitsCtx.save();
     for (const name in planetsData) {
@@ -21,7 +22,8 @@ function drawOrbits() {
 
         orbitsCtx.beginPath();
         orbitsCtx.ellipse(cx, cy, radiusX, radiusY, angle, 0, Math.PI * 2);
-        orbitsCtx.lineWidth = orbitSettings.width;                        // в пикселях
+        // толщина не зависит от зума: width пикселей карты при зуме 1
+        orbitsCtx.lineWidth = orbitSettings.width / graphics.view.zoom;
         orbitsCtx.globalAlpha = 1 - orbitSettings.transparency / 100;     // 0 = непрозрачно, 100 = невидимо
         orbitsCtx.strokeStyle = settings.color;
         orbitsCtx.stroke();
@@ -38,5 +40,6 @@ Promise.all([
     const os = gameSettings.orbit_settings;
     orbitSettings.width = parseFloat(os.width);
     orbitSettings.transparency = Math.min(100, Math.max(0, parseFloat(os.transparency)));
+    graphics.onChange(drawOrbits);   // перерисовка при зуме/ресайзе
     drawOrbits();
 });

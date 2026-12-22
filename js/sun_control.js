@@ -8,11 +8,11 @@ let sun = null;   // { data, basis, glow }
 //   amplitude — доля scale, на которую glow раздувается/сжимается
 //   speed     — радиан синусоиды за секунду таймера
 function drawSun(elapsed) {
-    sunCtx.clearRect(0, 0, sunCanvas.width, sunCanvas.height);
+    graphics.beginFrame(sunCtx);
 
     const { data, basis, glow } = sun;
-    const cx = sunCanvas.width / 2;
-    const cy = sunCanvas.height / 2;
+    const cx = graphics.width / 2;
+    const cy = graphics.height / 2;
     const size = parseFloat(data.size);
 
     const gs = data.glow_settings;

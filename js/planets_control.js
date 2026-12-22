@@ -24,10 +24,10 @@ function orbitPosition(settings, t, cx, cy) {
 }
 
 function drawPlanets(elapsed) {
-    planetsCtx.clearRect(0, 0, planetsCanvas.width, planetsCanvas.height);
+    graphics.beginFrame(planetsCtx);
 
-    const cx = planetsCanvas.width / 2;
-    const cy = planetsCanvas.height / 2;
+    const cx = graphics.width / 2;
+    const cy = graphics.height / 2;
 
     for (const name in planets) {
         const { data, image } = planets[name];
