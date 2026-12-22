@@ -108,7 +108,7 @@ Promise.all([
         camera.minZoom = Math.max(1, parseFloat(zl.min));
         camera.maxZoom = Math.max(camera.minZoom, parseFloat(zl.max));
         camera.speed = parseFloat(gameSettings.camera_settings.sensitivity);
-        const sm = data.smoothing || {};
+        const sm = data.zoom_smoothing || {};
         camera.smoothEnabled = sm.enabled !== false;
         camera.smoothMode = String(sm.mode ?? 'out').toLowerCase().replace(/[\s-]+/g, '_');
         camera.smoothDuration = Math.max(0, parseFloat(sm.duration ?? 0.25));
