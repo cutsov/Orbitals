@@ -7,7 +7,7 @@ const graphics = {
     width: 0,
     height: 0,
     maxFps: 0,
-    canvases: ['background', 'orbits', 'planets'].map(id => document.getElementById(id)),
+    canvases: ['background', 'sun', 'orbits', 'planets'].map(id => document.getElementById(id)),
     ready: null,
 
     // Растягивает канвасы по окну с сохранением пропорций (по центру, чёрные поля по краям)

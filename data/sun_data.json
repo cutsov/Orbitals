@@ -1,0 +1,10 @@
+{
+    "basis_path": "assets/sun_assets/basis.svg",
+    "glow_path": "assets/sun_assets/glow.svg",
+    "size": 30,
+    "glow_settings": {
+        "scale": 1.5,
+        "amplitude": 0.15,
+        "speed": 1
+    }
+}
