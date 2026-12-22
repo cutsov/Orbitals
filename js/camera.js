@@ -10,6 +10,7 @@
 // Плавность зума (data/camera_data.json -> smoothing):
 //   enabled  — включить плавный зум
 //   duration — длительность анимации в секундах (ease по sine, от старого зума к целевому)
+//   mode     — режим плавности: "in" (медленный старт), "out" (медленное завершение), "in_out" (оба)
 // Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/graphics_settings.json.
 // Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
 // разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
@@ -22,6 +23,7 @@ const camera = {
     speed: 0.0015,
     smoothEnabled: true,
     smoothDuration: 0.25,   // секунды
+    smoothMode: 'out',      // 'in' | 'out' | 'in_out'
     // текущая анимация зума: { from, to, t, cx, cy } (t — прошедшее время в секундах)
     _anim: null,
     // рамка в координатах канваса (0..width, 0..height)
@@ -65,7 +67,10 @@ const camera = {
         if (!a) return;
         a.t += delta;
         const p = Math.min(1, a.t / this.smoothDuration);
-        const e = Math.sin(p * Math.PI / 2);   // easeOutSine
+        let e;
+        if (this.smoothMode === 'in') e = 1 - Math.cos(p * Math.PI / 2);          // easeInSine
+        else if (this.smoothMode === 'in_out') e = -(Math.cos(Math.PI * p) - 1) / 2; // easeInOutSine
+        else e = Math.sin(p * Math.PI / 2);                                       // easeOutSine
         // интерполяция в лог-пространстве — одинаковая скорость при приближении и отдалении
         this.zoomAt(a.from * Math.pow(a.to / a.from, e), a.cx, a.cy);
         if (p >= 1) this._anim = null;
@@ -105,6 +110,7 @@ Promise.all([
         camera.speed = parseFloat(gameSettings.camera_settings.sensitivity);
         const sm = data.smoothing || {};
         camera.smoothEnabled = sm.enabled !== false;
+        camera.smoothMode = String(sm.mode ?? 'out').toLowerCase().replace(/[\s-]+/g, '_');
         camera.smoothDuration = Math.max(0, parseFloat(sm.duration ?? 0.25));
         camera.zoom = parseFloat(zl.initial);
         // стартовый зум — к центру карты
