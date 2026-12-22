@@ -54,7 +54,7 @@ Promise.all([fetch('data/planets_data.json').then(response => response.json()), 
     .then(([data]) => {
         for (const name in data) {
             const image = new Image();
-            image.src = data[name].sprite_directory;
+            image.src = data[name].sprite_path;
             planets[name] = { data: data[name], image };
         }
         gameTimer.onTick(drawPlanets);
