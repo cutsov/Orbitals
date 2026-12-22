@@ -1,31 +1,92 @@
 {
     "Erekir":{
         "id": 0,
-        "sprite_directory": "assets/planets_assets/erekir.svg",
+        "sprite_path": "assets/planets_assets/erekir.svg",
         "planet_settings": {
             "size": 4,
             "speed": 1
         },
         "orbit_settings": {
-            "size": "100",
-            "ellipse": "0",
+            "size": 100,
+            "ellipse": 0.1,
             "color":"#b8522a",
-            "angle": "0"
+            "angle": 0
         }
     },
 
     "Pyros":{
         "id": 1,
-        "sprite_directory": "assets/planets_assets/pyros.svg",
+        "sprite_path": "assets/planets_assets/pyros.svg",
         "planet_settings": {
             "size": 3,
             "speed": 0.9
         },
         "orbit_settings": {
-            "size": "200",
-            "ellipse": "0",
+            "size": 175,
+            "ellipse": 0.05,
             "color":"#be2a2a",
-            "angle": "0"
+            "angle": 45
+        }
+    },
+
+    "Nova":{
+        "id": 2,
+        "sprite_path": "assets/planets_assets/nova.svg",
+        "planet_settings": {
+            "size": 3,
+            "speed": 0.8
+        },
+        "orbit_settings": {
+            "size": 240,
+            "ellipse": 0.02,
+            "color":"#7f9e5c",
+            "angle": 0
+        }
+    },
+
+    "Serpulo":{
+        "id": 3,
+        "sprite_path": "assets/planets_assets/serpulo.svg",
+        "planet_settings": {
+            "size": 3,
+            "speed": 0.7
+        },
+        "orbit_settings": {
+            "size": 315,
+            "ellipse": 0.1,
+            "color":"#9268fe",
+            "angle": 0
+        }
+    },
+
+    "Astra":{
+        "id": 4,
+        "sprite_path": "assets/planets_assets/astra.svg",
+        "planet_settings": {
+            "size": 3,
+            "speed": 0.6
+        },
+        "orbit_settings": {
+            "size": 450,
+            "ellipse": 0.2,
+            "color":"#975eb6",
+            "angle": 55
+        }
+    },
+
+    "Jupiter":{
+        "id": 5,
+        "sprite_path": "assets/planets_assets/jupiter.svg",
+        "planet_settings": {
+            "size": 3,
+            "speed": 0.5
+        },
+        "orbit_settings": {
+            "size": 550,
+            "ellipse": 0.2,
+            "color":"#985521",
+            "angle": 20
         }
     }
+
 }
