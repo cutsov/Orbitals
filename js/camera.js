@@ -1,8 +1,9 @@
-// Камера (data/camera_data.json):
-//   zoom_settings.initial — стартовый зум
-//   zoom_settings.min     — минимальный зум (1 = карта целиком; меньше 1 не имеет смысла — камера выйдет за карту)
-//   zoom_settings.max     — максимальный зум
-//   zoom_settings.speed   — чувствительность колёсика (зум за единицу deltaY, экспоненциально)
+// Лимиты камеры (data/camera_data.json -> zoom_limits):
+//   initial — стартовый зум
+//   min     — минимальный зум (1 = карта целиком; меньше 1 не имеет смысла — камера выйдет за карту)
+//   max     — максимальный зум
+// Чувствительность колёсика: config/game_settings.json -> camera_settings.sensitivity
+//   (экспоненциальный зум за единицу deltaY)
 // Камера двигает/масштабирует CSS-трансформом все канвасы сразу, остальные скрипты ничего не знают о ней.
 // Карта = область канвасов (graphics.width x graphics.height); вид никогда не выходит за её края.
 const camera = {
@@ -57,13 +58,16 @@ const camera = {
     }
 };
 
-Promise.all([fetch('data/camera_data.json').then(response => response.json()), graphics.ready])
-    .then(([data]) => {
-        const zs = data.zoom_settings;
-        camera.minZoom = Math.max(1, parseFloat(zs.min));
-        camera.maxZoom = Math.max(camera.minZoom, parseFloat(zs.max));
-        camera.speed = parseFloat(zs.speed);
-        camera.zoom = parseFloat(zs.initial);
+Promise.all([
+    fetch('data/camera_data.json').then(response => response.json()),
+    fetch('config/game_settings.json').then(response => response.json()),
+    graphics.ready
+]).then(([data, gameSettings]) => {
+        const zl = data.zoom_limits;
+        camera.minZoom = Math.max(1, parseFloat(zl.min));
+        camera.maxZoom = Math.max(camera.minZoom, parseFloat(zl.max));
+        camera.speed = parseFloat(gameSettings.camera_settings.sensitivity);
+        camera.zoom = parseFloat(zl.initial);
         // стартовый зум — к центру карты
         camera.x = graphics.width * (1 - camera.zoom) / 2;
         camera.y = graphics.height * (1 - camera.zoom) / 2;
