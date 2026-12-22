@@ -32,8 +32,8 @@ function drawOrbits() {
 }
 
 Promise.all([
-    fetch('data/planets_data.json').then(response => response.json()),
-    fetch('config/game_settings.json').then(response => response.json()),
+    fetch('data/objects/planets_data.json').then(response => response.json()),
+    fetch('data/game_settings.json').then(response => response.json()),
     graphics.ready   // размер канваса задаёт graphics.js
 ]).then(([planets, gameSettings]) => {
     planetsData = planets;

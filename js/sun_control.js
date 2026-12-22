@@ -29,7 +29,7 @@ function drawSun(elapsed) {
 }
 
 // размер канваса задаёт graphics.js
-Promise.all([fetch('data/sun_data.json').then(response => response.json()), graphics.ready])
+Promise.all([fetch('data/objects/sun_data.json').then(response => response.json()), graphics.ready])
     .then(([data]) => {
         const basis = new Image();
         basis.src = data.basis_path;

@@ -50,7 +50,7 @@ function drawPlanets(elapsed) {
 }
 
 // размер канваса задаёт graphics.js
-Promise.all([fetch('data/planets_data.json').then(response => response.json()), graphics.ready])
+Promise.all([fetch('data/objects/planets_data.json').then(response => response.json()), graphics.ready])
     .then(([data]) => {
         for (const name in data) {
             const image = new Image();

@@ -1,18 +1,18 @@
-// Лимиты камеры (data/camera_data.json -> zoom_limits):
+// Лимиты камеры (data/objects/camera_data.json -> zoom_limits):
 //   initial — стартовый зум
 //   min     — минимальный зум (1 = карта целиком; меньше 1 не имеет смысла — камера выйдет за карту)
 //   max     — максимальный зум
-// Границы камеры (data/camera_data.json -> position_limits), в пикселях карты, начало координат — центр (солнце):
+// Границы камеры (data/objects/camera_data.json -> position_limits), в пикселях карты, начало координат — центр (солнце):
 //   x_min, x_max, y_min, y_max — рамка, за которую не может выйти видимая область.
 //   Если рамка меньше экрана при min зуме, зум автоматически ограничивается снизу, чтобы камера не вышла за рамку.
-// Чувствительность колёсика: config/game_settings.json -> camera_settings.sensitivity
+// Чувствительность колёсика: data/game_settings.json -> camera_settings.sensitivity
 //   (экспоненциальный зум за единицу deltaY)
-// Плавность зума (data/camera_data.json -> smoothing):
+// Плавность зума (data/objects/camera_data.json -> smoothing):
 //   enabled  — включить плавный зум
 //   duration — длительность анимации в секундах (ease по sine, от старого зума к целевому)
 //   mode     — режим плавности: "in" (медленный старт), "out" (медленное завершение), "in_out" (оба)
 // Перетаскивание: зажать левую кнопку мыши и тянуть — карта двигается за курсором, в пределах position_limits.
-// Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из config/game_settings.json -> graphics_settings.
+// Анимация идёт по общему таймеру gameTimer (js/timer.js), частота кадров — max_fps из data/game_settings.json -> graphics_settings.
 // Камера хранит зум и сдвиг и передаёт их в graphics.setView — слои сами перерисовываются в нужном
 // разрешении (никакого CSS-масштабирования картинки, см. graphics.js). Вид не выходит за рамку position_limits.
 const camera = {
@@ -101,8 +101,8 @@ const camera = {
 };
 
 Promise.all([
-    fetch('data/camera_data.json').then(response => response.json()),
-    fetch('config/game_settings.json').then(response => response.json()),
+    fetch('data/objects/camera_data.json').then(response => response.json()),
+    fetch('data/game_settings.json').then(response => response.json()),
     graphics.ready
 ]).then(([data, gameSettings]) => {
         const zl = data.zoom_limits;
