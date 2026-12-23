@@ -3,10 +3,12 @@
 // такой параметр не трогается и остаётся тем, что уже есть в памяти.
 //   choosed_planet — выбранная планета (имя из planets_data.json) или "any".
 //     Выбрать можно только планету с "playable": true; иначе choosed_planet = null.
+//   time_factor — множитель времени движения планет: 1 = обычная скорость, 0.5 = вдвое медленнее.
 const PLAYER_ANY = 'any';
 
 const player = {
-    choosed_planet: null
+    choosed_planet: null,
+    time_factor: 1
 };
 
 let playablePlanets = new Set();   // имена планет с playable: true

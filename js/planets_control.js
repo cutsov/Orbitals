@@ -23,6 +23,12 @@ function orbitPosition(settings, t, cx, cy) {
     };
 }
 
+// Угол планеты на орбите: время таймера умножается на множитель времени игрока (js/player.js)
+function planetAngle(data, elapsed) {
+    const speed = parseFloat(data.planet_settings.speed);   // радиан орбиты за секунду игрового времени
+    return elapsed * player.time_factor * speed / 100;
+}
+
 function drawPlanets(elapsed) {
     graphics.beginFrame(planetsCtx);
 
@@ -34,8 +40,7 @@ function drawPlanets(elapsed) {
         if (!image.complete || image.naturalWidth === 0) continue;
 
         const planetSize = parseFloat(data.planet_settings.size);     // пкс
-        const planetSpeed = parseFloat(data.planet_settings.speed);   // радиан орбиты за секунду таймера
-        const pos = orbitPosition(data.orbit_settings, elapsed * planetSpeed, cx, cy);
+        const pos = orbitPosition(data.orbit_settings, planetAngle(data, elapsed), cx, cy);
         const sx = (image.naturalWidth - PLANET_SPRITE_CONTENT) / 2;
         const sy = (image.naturalHeight - PLANET_SPRITE_CONTENT) / 2;
         planetsCtx.drawImage(
@@ -49,8 +54,8 @@ function drawPlanets(elapsed) {
     }
 }
 
-// размер канваса задаёт graphics.js
-Promise.all([fetch('data/objects/planets_data.json').then(response => response.json()), graphics.ready])
+// размер канваса задаёт graphics.js, time_factor — player.js
+Promise.all([fetch('data/objects/planets_data.json').then(response => response.json()), graphics.ready, player.ready])
     .then(([data]) => {
         for (const name in data) {
             const image = new Image();
