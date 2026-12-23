@@ -1,3 +1,9 @@
 {
-    "min_distance": 10
+    "min_distance": 20,
+
+    "rangefinder":{
+        "color": "#ffffff",
+        "width": 1
+    }
+
 }

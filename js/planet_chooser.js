@@ -7,13 +7,10 @@
 const chooserCanvas = document.getElementById('chooser');
 const chooserCtx = chooserCanvas.getContext('2d');
 
-const CHOOSER_LINE_WIDTH = 1;      // толщина линии, пкс карты при зуме 1 (не зависит от зума)
-const CHOOSER_LINE_COLOR = '#ffffff';
-const CHOOSER_LINE_ALPHA = 0.6;
-
 const chooserMouse = { x: -1, y: -1, inside: false };
 let hoveredPlanet = null;          // имя планеты под курсором или null
 let chooserMinDistance = 0;        // min_distance из planet_chooser_data.json
+let rangefinderStyle = null;       // rangefinder (color, width) из planet_chooser_data.json
 
 window.addEventListener('pointermove', event => {
     chooserMouse.x = event.clientX;
@@ -62,14 +59,7 @@ function drawChooser(elapsed) {
 
     const from = chooserPlanetPos(own, elapsed);
     const to = chooserPlanetPos(hoveredPlanet, elapsed);
-    chooserCtx.globalAlpha = CHOOSER_LINE_ALPHA;
-    chooserCtx.strokeStyle = CHOOSER_LINE_COLOR;
-    chooserCtx.lineWidth = CHOOSER_LINE_WIDTH / graphics.view.zoom;
-    chooserCtx.beginPath();
-    chooserCtx.moveTo(from.x, from.y);
-    chooserCtx.lineTo(to.x, to.y);
-    chooserCtx.stroke();
-    chooserCtx.globalAlpha = 1;
+    drawRangefinder(chooserCtx, from, to, rangefinderStyle);
 }
 
 Promise.all([
@@ -78,5 +68,6 @@ Promise.all([
     player.ready
 ]).then(([settings]) => {
     chooserMinDistance = settings.min_distance;
+    rangefinderStyle = settings.rangefinder;
     gameTimer.onTick(drawChooser);
 });
