@@ -1,51 +1,51 @@
 // Выбор планеты наведением: при наведении курсора на планету рисуется отрезок
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
-// Рисуется на отдельном слое 'chooser' каждый тик таймера (высота слоя — data/layers_data.json).
-// Настройки (data/objects/planet_chooser_data.json):
+// Рисуется на отдельном слое 'aim' каждый тик таймера (высота слоя — data/layers_data.json).
+// Настройки (data/objects/planet_aim_data.json):
 //   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
 //     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
-const chooserCanvas = document.getElementById('chooser');
-const chooserCtx = chooserCanvas.getContext('2d');
+const aimCanvas = document.getElementById('aim');
+const aimCtx = aimCanvas.getContext('2d');
 
-const chooserMouse = { x: -1, y: -1, inside: false };
+const aimMouse = { x: -1, y: -1, inside: false };
 let hoveredPlanet = null;          // имя планеты под курсором или null
-let chooserMinDistance = 0;        // min_distance из planet_chooser_data.json
-let rangefinderStyle = null;       // rangefinder (color, width) из planet_chooser_data.json
+let aimMinDistance = 0;            // min_distance из planet_aim_data.json
+let rangefinderStyle = null;       // rangefinder (color, width) из planet_aim_data.json
 
 window.addEventListener('pointermove', event => {
-    chooserMouse.x = event.clientX;
-    chooserMouse.y = event.clientY;
-    chooserMouse.inside = true;
+    aimMouse.x = event.clientX;
+    aimMouse.y = event.clientY;
+    aimMouse.inside = true;
 });
-document.addEventListener('mouseleave', () => { chooserMouse.inside = false; });
+document.addEventListener('mouseleave', () => { aimMouse.inside = false; });
 
 // Положение планеты в координатах карты
-function chooserPlanetPos(name, elapsed) {
+function aimPlanetPos(name, elapsed) {
     const { data } = planets[name];
     return orbitPosition(data.orbit_settings, planetAngle(data, elapsed), graphics.width / 2, graphics.height / 2);
 }
 
 // Курсор (CSS-пиксели окна) -> координаты карты с учётом раскладки и камеры
-function chooserMouseToMap() {
+function aimMouseToMap() {
     const { scale, left, top } = graphics.layout();
     const { zoom, x, y } = graphics.view;
     return {
-        x: ((chooserMouse.x - left) / scale - x) / zoom,
-        y: ((chooserMouse.y - top) / scale - y) / zoom
+        x: ((aimMouse.x - left) / scale - x) / zoom,
+        y: ((aimMouse.y - top) / scale - y) / zoom
     };
 }
 
-function drawChooser(elapsed) {
-    graphics.beginFrame(chooserCtx);
+function drawAim(elapsed) {
+    graphics.beginFrame(aimCtx);
     hoveredPlanet = null;
-    if (!chooserMouse.inside) return;
+    if (!aimMouse.inside) return;
 
-    const m = chooserMouseToMap();
+    const m = aimMouseToMap();
     // радиус попадания в пикселях карты: не меньше min_distance на экране
-    const minRadius = chooserMinDistance * graphics.dpr / graphics.totalScale();
+    const minRadius = aimMinDistance * graphics.dpr / graphics.totalScale();
     let best = Infinity;
     for (const name in planets) {
-        const pos = chooserPlanetPos(name, elapsed);
+        const pos = aimPlanetPos(name, elapsed);
         const radius = Math.max(parseFloat(planets[name].data.planet_settings.size) / 2, minRadius);
         const d = Math.hypot(pos.x - m.x, pos.y - m.y);
         if (d <= radius && d < best) {
@@ -57,17 +57,17 @@ function drawChooser(elapsed) {
     const own = player.choosed_planet;
     if (!hoveredPlanet || !own || !planets[own] || hoveredPlanet === own) return;
 
-    const from = chooserPlanetPos(own, elapsed);
-    const to = chooserPlanetPos(hoveredPlanet, elapsed);
-    drawRangefinder(chooserCtx, from, to, rangefinderStyle);
+    const from = aimPlanetPos(own, elapsed);
+    const to = aimPlanetPos(hoveredPlanet, elapsed);
+    drawRangefinder(aimCtx, from, to, rangefinderStyle);
 }
 
 Promise.all([
-    fetch('data/objects/planet_chooser_data.json').then(response => response.json()),
+    fetch('data/objects/planet_aim_data.json').then(response => response.json()),
     graphics.ready,
     player.ready
 ]).then(([settings]) => {
-    chooserMinDistance = settings.min_distance;
+    aimMinDistance = settings.min_distance;
     rangefinderStyle = settings.rangefinder;
-    gameTimer.onTick(drawChooser);
+    gameTimer.onTick(drawAim);
 });
