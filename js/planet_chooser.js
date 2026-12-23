@@ -1,16 +1,19 @@
 // Выбор планеты наведением: при наведении курсора на планету рисуется отрезок
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
 // Рисуется на отдельном слое 'chooser' поверх планет каждый тик таймера.
+// Настройки (data/objects/planet_chooser_data.json):
+//   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
+//     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
 const chooserCanvas = document.getElementById('chooser');
 const chooserCtx = chooserCanvas.getContext('2d');
 
 const CHOOSER_LINE_WIDTH = 1;      // толщина линии, пкс карты при зуме 1 (не зависит от зума)
 const CHOOSER_LINE_COLOR = '#ffffff';
 const CHOOSER_LINE_ALPHA = 0.6;
-const CHOOSER_HIT_RADIUS = 8;      // минимальный радиус наведения в физических пикселях экрана (планеты крошечные)
 
 const chooserMouse = { x: -1, y: -1, inside: false };
 let hoveredPlanet = null;          // имя планеты под курсором или null
+let chooserMinDistance = 0;        // min_distance из planet_chooser_data.json
 
 window.addEventListener('pointermove', event => {
     chooserMouse.x = event.clientX;
@@ -41,8 +44,8 @@ function drawChooser(elapsed) {
     if (!chooserMouse.inside) return;
 
     const m = chooserMouseToMap();
-    // радиус попадания в пикселях карты: не меньше CHOOSER_HIT_RADIUS на экране
-    const minRadius = CHOOSER_HIT_RADIUS * graphics.dpr / graphics.totalScale();
+    // радиус попадания в пикселях карты: не меньше min_distance на экране
+    const minRadius = chooserMinDistance * graphics.dpr / graphics.totalScale();
     let best = Infinity;
     for (const name in planets) {
         const pos = chooserPlanetPos(name, elapsed);
@@ -69,4 +72,11 @@ function drawChooser(elapsed) {
     chooserCtx.globalAlpha = 1;
 }
 
-Promise.all([graphics.ready, player.ready]).then(() => gameTimer.onTick(drawChooser));
+Promise.all([
+    fetch('data/objects/planet_chooser_data.json').then(response => response.json()),
+    graphics.ready,
+    player.ready
+]).then(([settings]) => {
+    chooserMinDistance = settings.min_distance;
+    gameTimer.onTick(drawChooser);
+});
