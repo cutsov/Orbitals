@@ -1,15 +1,20 @@
-// Выбор планеты наведением: при наведении курсора на планету рисуется отрезок
+// Выбор планеты наведением: при наведении курсора на планету на неё ставится прицел и рисуется отрезок
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
 // Рисуется на отдельном слое 'aim' каждый тик таймера (высота слоя — data/layers_data.json).
 // Настройки (data/objects/planet_aim_data.json):
 //   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
 //     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
+//   sprite_path — картинка прицела.
+//   sprite_size — сторона прицела в пикселях экрана. Не зависит от зума и размера планеты.
 const aimCanvas = document.getElementById('aim');
 const aimCtx = aimCanvas.getContext('2d');
+
+const aimImage = new Image();
 
 const aimMouse = { x: -1, y: -1, inside: false };
 let hoveredPlanet = null;          // имя планеты под курсором или null
 let aimMinDistance = 0;            // min_distance из planet_aim_data.json
+let aimSpriteSize = 0;             // sprite_size из planet_aim_data.json
 let rangefinderStyle = null;       // rangefinder (color, width) из planet_aim_data.json
 
 window.addEventListener('pointermove', event => {
@@ -35,6 +40,13 @@ function aimMouseToMap() {
     };
 }
 
+// Прицел фиксированного размера по центру планеты
+function drawAimSprite(pos) {
+    if (!aimImage.complete || aimImage.naturalWidth === 0) return;
+    const size = aimSpriteSize * graphics.dpr / graphics.totalScale();
+    aimCtx.drawImage(aimImage, pos.x - size / 2, pos.y - size / 2, size, size);
+}
+
 function drawAim(elapsed) {
     graphics.beginFrame(aimCtx);
     hoveredPlanet = null;
@@ -54,12 +66,14 @@ function drawAim(elapsed) {
         }
     }
 
-    const own = player.choosed_planet;
-    if (!hoveredPlanet || !own || !planets[own] || hoveredPlanet === own) return;
+    if (!hoveredPlanet) return;
 
-    const from = aimPlanetPos(own, elapsed);
     const to = aimPlanetPos(hoveredPlanet, elapsed);
-    drawRangefinder(aimCtx, from, to, rangefinderStyle);
+    const own = player.choosed_planet;
+    if (own && planets[own] && hoveredPlanet !== own) {
+        drawRangefinder(aimCtx, aimPlanetPos(own, elapsed), to, rangefinderStyle);
+    }
+    drawAimSprite(to);
 }
 
 Promise.all([
@@ -69,5 +83,7 @@ Promise.all([
 ]).then(([settings]) => {
     aimMinDistance = settings.min_distance;
     rangefinderStyle = settings.rangefinder;
+    aimSpriteSize = settings.sprite_size;
+    aimImage.src = settings.sprite_path;
     gameTimer.onTick(drawAim);
 });
