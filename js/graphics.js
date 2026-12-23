@@ -1,6 +1,9 @@
 // Графические настройки проекта (data/game_settings.json -> graphics_settings):
 //   resolution — размер КАРТЫ в «пикселях карты», формат "ШИРИНАxВЫСОТА" (игровые координаты)
 //   max_fps    — ограничение частоты кадров
+// Порядок слоёв (data/layers_data.json -> render_order): id канвасов снизу вверх —
+//   первый рисуется в самом низу, последний поверх всех. Порядок <canvas> в index.html не важен.
+//   Новый слой нужно добавить в index.html, в graphics.canvases и в render_order.
 //
 // ТЕХНОЛОГИЯ РЕНДЕРА (обязательна для всех новых слоёв/объектов):
 //   * Канвасы всегда равны реальному размеру окна в физических пикселях (с учётом devicePixelRatio).
@@ -68,6 +71,15 @@ const graphics = {
         this._emit();
     },
 
+    // Расставляет канвасы по высоте в порядке render_order (первый — самый нижний)
+    applyLayerOrder(order) {
+        const ids = this.canvases.map(canvas => canvas.id);
+        if (!Array.isArray(order) || order.length !== ids.length || !ids.every(id => order.includes(id))) {
+            throw new Error('layers_data: render_order должен содержать каждый слой ровно один раз: ' + ids.join(', '));
+        }
+        for (const canvas of this.canvases) canvas.style.zIndex = order.indexOf(canvas.id);
+    },
+
     // Канвас = окно в физических пикселях
     resize() {
         this.dpr = window.devicePixelRatio || 1;
@@ -83,9 +95,12 @@ const graphics = {
     }
 };
 
-graphics.ready = fetch('data/game_settings.json')
-    .then(response => response.json())
-    .then(gameSettings => {
+graphics.ready = Promise.all([
+    fetch('data/game_settings.json').then(response => response.json()),
+    fetch('data/layers_data.json').then(response => response.json())
+]).then(([gameSettings, layersData]) => {
+        graphics.applyLayerOrder(layersData.render_order);
+
         const settings = gameSettings.graphics_settings;
         const [width, height] = String(settings.resolution).toLowerCase().split('x').map(Number);
         if (!(width > 0 && height > 0)) throw new Error('graphics_settings: некорректное resolution "' + settings.resolution + '"');

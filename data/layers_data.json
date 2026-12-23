@@ -1,0 +1,9 @@
+{
+    "render_order": [
+        "background",
+        "sun",
+        "orbits",
+        "chooser",
+        "planets"
+    ]
+}
