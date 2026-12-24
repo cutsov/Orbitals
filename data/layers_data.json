@@ -4,6 +4,7 @@
         "sun",
         "orbits",
         "aim",
-        "planets"
+        "planets",
+        "planet_aim"
     ]
 }

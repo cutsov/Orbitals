@@ -20,7 +20,7 @@ const graphics = {
     height: 0,
     maxFps: 0,
     dpr: 1,
-    canvases: ['background', 'sun', 'orbits', 'planets', 'aim'].map(id => document.getElementById(id)),
+    canvases: ['background', 'sun', 'orbits', 'planets', 'aim', 'planet_aim'].map(id => document.getElementById(id)),
     ready: null,
     view: { zoom: 1, x: 0, y: 0 },   // состояние камеры (пишет camera.js)
     _listeners: [],

@@ -1,6 +1,7 @@
 // Выбор планеты наведением: при наведении курсора на планету на неё ставится прицел и рисуется отрезок
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
-// Рисуется на отдельном слое 'aim' каждый тик таймера (высота слоя — data/layers_data.json).
+// Отрезок рисуется на слое 'aim', прицел — на слое 'planet_aim', каждый тик таймера
+// (высота слоёв — data/layers_data.json).
 // Настройки (data/objects/planet_aim_data.json):
 //   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
 //     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
@@ -8,6 +9,8 @@
 //   sprite_size — сторона прицела в пикселях экрана. Не зависит от зума и размера планеты.
 const aimCanvas = document.getElementById('aim');
 const aimCtx = aimCanvas.getContext('2d');
+const planetAimCanvas = document.getElementById('planet_aim');
+const planetAimCtx = planetAimCanvas.getContext('2d');
 
 const aimImage = new Image();
 
@@ -44,11 +47,12 @@ function aimMouseToMap() {
 function drawAimSprite(pos) {
     if (!aimImage.complete || aimImage.naturalWidth === 0) return;
     const size = aimSpriteSize * graphics.dpr / graphics.totalScale();
-    aimCtx.drawImage(aimImage, pos.x - size / 2, pos.y - size / 2, size, size);
+    planetAimCtx.drawImage(aimImage, pos.x - size / 2, pos.y - size / 2, size, size);
 }
 
 function drawAim(elapsed) {
     graphics.beginFrame(aimCtx);
+    graphics.beginFrame(planetAimCtx);
     hoveredPlanet = null;
     if (!aimMouse.inside) return;
 
