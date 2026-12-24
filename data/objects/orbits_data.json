@@ -1,0 +1,47 @@
+{
+    "tail_transparency": 95,
+
+    "orbits": {
+        "Erekir": {
+            "size": 100,
+            "ellipse": 0.1,
+            "color": "#b8522a",
+            "angle": 0
+        },
+
+        "Pyros": {
+            "size": 175,
+            "ellipse": 0.05,
+            "color": "#be2a2a",
+            "angle": 45
+        },
+
+        "Nova": {
+            "size": 240,
+            "ellipse": 0.02,
+            "color": "#7f9e5c",
+            "angle": 0
+        },
+
+        "Serpulo": {
+            "size": 315,
+            "ellipse": 0.1,
+            "color": "#9268fe",
+            "angle": 0
+        },
+
+        "Astra": {
+            "size": 450,
+            "ellipse": 0.2,
+            "color": "#975eb6",
+            "angle": 55
+        },
+
+        "Jupiter": {
+            "size": 550,
+            "ellipse": 0.2,
+            "color": "#985521",
+            "angle": 20
+        }
+    }
+}

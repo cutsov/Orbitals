@@ -29,8 +29,8 @@ document.addEventListener('mouseleave', () => { aimMouse.inside = false; });
 
 // Положение планеты в координатах карты
 function aimPlanetPos(name) {
-    const { data } = planets[name];
-    return orbitPosition(data.orbit_settings, planetAngle(data), graphics.width / 2, graphics.height / 2);
+    const { data, orbit } = planets[name];
+    return orbitPosition(orbit, planetAngle(data), graphics.width / 2, graphics.height / 2);
 }
 
 // Курсор (CSS-пиксели окна) -> координаты карты с учётом раскладки и камеры

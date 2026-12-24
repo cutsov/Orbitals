@@ -3,9 +3,10 @@ const planetsCtx = planetsCanvas.getContext('2d');
 
 const PLANET_SPRITE_CONTENT = 52; // сторона квадрата с самой планетой в центре спрайта (у SVG вокруг большие поля)
 
-let planets = {};            // name -> { data, image }
+let planets = {};            // name -> { data, orbit, image }
 
 // Позиция точки на орбите (та же эллипсная формула, что и в orbits.js)
+// settings — орбита планеты из data/objects/orbits_data.json
 function orbitPosition(settings, t, cx, cy) {
     const size = parseFloat(settings.size);
     const ellipse = parseFloat(settings.ellipse);
@@ -36,11 +37,11 @@ function drawPlanets() {
     const cy = graphics.height / 2;
 
     for (const name in planets) {
-        const { data, image } = planets[name];
+        const { data, orbit, image } = planets[name];
         if (!image.complete || image.naturalWidth === 0) continue;
 
         const planetSize = parseFloat(data.planet_settings.size);     // пкс
-        const pos = orbitPosition(data.orbit_settings, planetAngle(data), cx, cy);
+        const pos = orbitPosition(orbit, planetAngle(data), cx, cy);
         const sx = (image.naturalWidth - PLANET_SPRITE_CONTENT) / 2;
         const sy = (image.naturalHeight - PLANET_SPRITE_CONTENT) / 2;
         planetsCtx.drawImage(
@@ -55,12 +56,16 @@ function drawPlanets() {
 }
 
 // размер канваса задаёт graphics.js, время — player.js
-Promise.all([fetch('data/objects/planets_data.json').then(response => response.json()), graphics.ready, player.ready])
-    .then(([data]) => {
+Promise.all([
+    fetch('data/objects/planets_data.json').then(response => response.json()),
+    fetch('data/objects/orbits_data.json').then(response => response.json()),
+    graphics.ready,
+    player.ready
+]).then(([data, { orbits }]) => {
         for (const name in data) {
             const image = new Image();
             image.src = data[name].sprite_path;
-            planets[name] = { data: data[name], image };
+            planets[name] = { data: data[name], orbit: orbits[name], image };
         }
         gameTimer.onTick(drawPlanets);
     });
