@@ -2,6 +2,7 @@ const planetsCanvas = document.getElementById('planets');
 const planetsCtx = planetsCanvas.getContext('2d');
 
 const PLANET_SPRITE_CONTENT = 52; // сторона квадрата с самой планетой в центре спрайта (у SVG вокруг большие поля)
+const ORBIT_PERIOD = 360;           // игровое время, за которое планета со speed = 1 делает полный круг
 
 let planets = {};            // name -> { data, orbit, image }
 
@@ -26,8 +27,8 @@ function orbitPosition(settings, t, cx, cy) {
 
 // Угол планеты на орбите по текущему времени игрока (player.time, js/player.js)
 function planetAngle(data) {
-    const speed = parseFloat(data.planet_settings.speed);   // радиан орбиты за секунду игрового времени
-    return player.time * speed / 100;
+    const speed = parseFloat(data.planet_settings.speed);   // кругов орбиты за ORBIT_PERIOD игрового времени
+    return player.time * speed * Math.PI * 2 / ORBIT_PERIOD;
 }
 
 function drawPlanets() {
