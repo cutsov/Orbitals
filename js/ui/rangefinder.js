@@ -1,5 +1,5 @@
-// Дальномер: отрезок между двумя точками карты. Вызывается из js/planet_aim.js.
-// style — раздел rangefinder из data/objects/planet_aim_data.json:
+// Дальномер: отрезок между двумя точками карты. Вызывается из js/ui/planet_aim.js.
+// style — раздел rangefinder из data/objects/ui/planet_aim_data.json:
 //   color — цвет линии;
 //   width — толщина линии, пкс карты при зуме 1 (не зависит от зума).
 const RANGEFINDER_ALPHA = 0.6;

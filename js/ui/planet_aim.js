@@ -2,7 +2,7 @@
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
 // Отрезок рисуется на слое 'aim', прицел — на слое 'planet_aim', каждый тик таймера
 // (высота слоёв — data/layers_data.json).
-// Настройки (data/objects/planet_aim_data.json):
+// Настройки (data/objects/ui/planet_aim_data.json):
 //   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
 //     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
 //   sprite_path — картинка прицела.
@@ -81,7 +81,7 @@ function drawAim() {
 }
 
 Promise.all([
-    fetch('data/objects/planet_aim_data.json').then(response => response.json()),
+    fetch('data/objects/ui/planet_aim_data.json').then(response => response.json()),
     graphics.ready,
     player.ready
 ]).then(([settings]) => {

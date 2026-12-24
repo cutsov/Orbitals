@@ -1,6 +1,6 @@
 // Имена планет: над каждой планетой всегда подписано её имя. Размер текста и отступ не зависят от зума,
 // подпись следует за планетой.
-// Настройки (data/objects/planets_hints_data.json):
+// Настройки (data/objects/ui/planets_hints_data.json):
 //   font_family, font_weight — шрифт (подключается в styles.css)
 //   font_size — высота шрифта в пикселях экрана
 //   color     — цвет текста
@@ -38,7 +38,7 @@ function drawPlanetsHints() {
 }
 
 Promise.all([
-    fetch('data/objects/planets_hints_data.json').then(response => response.json()),
+    fetch('data/objects/ui/planets_hints_data.json').then(response => response.json()),
     graphics.ready,
     player.ready
 ]).then(([settings]) => {
