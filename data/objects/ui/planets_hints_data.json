@@ -1,5 +1,6 @@
 {
     "max_zoom": 2,
+    "fade_duration": 0.25,
     "font_family": "Nunito",
     "font_weight": 600,
     "font_size": 12,
