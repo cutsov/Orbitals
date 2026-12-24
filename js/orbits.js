@@ -11,7 +11,7 @@ const FADE_STOPS = 64;
 // дальше назад по пути постепенно затухает до tail_transparency (перед самой планетой).
 // Орбита — ОДНА замкнутая линия с коническим градиентом. Склеивать её из отдельных дуг нельзя:
 // на стыках тонких линий сглаживание ломается и орбита выглядит пиксельной.
-function drawOrbits(elapsed) {
+function drawOrbits() {
     graphics.beginFrame(orbitsCtx);
     const cx = graphics.width / 2;
     const cy = graphics.height / 2;
@@ -31,7 +31,7 @@ function drawOrbits(elapsed) {
 
         const radiusX = size;
         const radiusY = size * (1 - ellipse);
-        const planetT = planetAngle(planetsData[name], elapsed);  // где планета сейчас
+        const planetT = planetAngle(planetsData[name]);  // где планета сейчас
 
         // Угол конического градиента — это направление из центра, а не параметр эллипса t,
         // поэтому каждую точку затухания переводим из t в направление
@@ -58,7 +58,7 @@ Promise.all([
     fetch('data/objects/planets_data.json').then(response => response.json()),
     fetch('data/game_settings.json').then(response => response.json()),
     graphics.ready,   // размер канваса задаёт graphics.js
-    player.ready      // time_factor влияет на положение планет
+    player.ready      // player.time определяет положение планет
 ]).then(([planets, gameSettings]) => {
     planetsData = planets;
     const os = gameSettings.orbit_settings;
@@ -68,5 +68,5 @@ Promise.all([
     orbitSettings.transparency = percent(os.transparency);
     orbitSettings.tailTransparency = percent(os.tail_transparency);
     gameTimer.onTick(drawOrbits);    // градиент следует за планетой
-    graphics.onChange(() => drawOrbits(gameTimer.elapsed));   // перерисовка при зуме/ресайзе
+    graphics.onChange(() => drawOrbits());   // перерисовка при зуме/ресайзе
 });

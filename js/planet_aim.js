@@ -28,9 +28,9 @@ window.addEventListener('pointermove', event => {
 document.addEventListener('mouseleave', () => { aimMouse.inside = false; });
 
 // Положение планеты в координатах карты
-function aimPlanetPos(name, elapsed) {
+function aimPlanetPos(name) {
     const { data } = planets[name];
-    return orbitPosition(data.orbit_settings, planetAngle(data, elapsed), graphics.width / 2, graphics.height / 2);
+    return orbitPosition(data.orbit_settings, planetAngle(data), graphics.width / 2, graphics.height / 2);
 }
 
 // Курсор (CSS-пиксели окна) -> координаты карты с учётом раскладки и камеры
@@ -50,7 +50,7 @@ function drawAimSprite(pos) {
     planetAimCtx.drawImage(aimImage, pos.x - size / 2, pos.y - size / 2, size, size);
 }
 
-function drawAim(elapsed) {
+function drawAim() {
     graphics.beginFrame(aimCtx);
     graphics.beginFrame(planetAimCtx);
     hoveredPlanet = null;
@@ -61,7 +61,7 @@ function drawAim(elapsed) {
     const minRadius = aimMinDistance * graphics.dpr / graphics.totalScale();
     let best = Infinity;
     for (const name in planets) {
-        const pos = aimPlanetPos(name, elapsed);
+        const pos = aimPlanetPos(name);
         const radius = Math.max(parseFloat(planets[name].data.planet_settings.size) / 2, minRadius);
         const d = Math.hypot(pos.x - m.x, pos.y - m.y);
         if (d <= radius && d < best) {
@@ -72,10 +72,10 @@ function drawAim(elapsed) {
 
     if (!hoveredPlanet) return;
 
-    const to = aimPlanetPos(hoveredPlanet, elapsed);
+    const to = aimPlanetPos(hoveredPlanet);
     const own = player.choosed_planet;
     if (own && planets[own] && hoveredPlanet !== own) {
-        drawRangefinder(aimCtx, aimPlanetPos(own, elapsed), to, rangefinderStyle);
+        drawRangefinder(aimCtx, aimPlanetPos(own), to, rangefinderStyle);
     }
     drawAimSprite(to);
 }
