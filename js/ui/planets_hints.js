@@ -20,19 +20,40 @@ const hintArrowImage = new Image();
 let hintsSettings = null;
 let hintsAlpha = null;   // текущая непрозрачность 0..1 (null — ещё не было ни одного кадра)
 
-// Заранее отрисованные подписи: имя -> канвас.
-// fillText округляет базовую линию до целого пикселя, и движущийся текст идёт «лесенкой».
-// Картинку же drawImage сдвигает на доли пикселя, поэтому имя рисуется один раз и дальше двигается как спрайт.
-const hintLabels = new Map();
-let hintLabelsDpr = 0;   // под какой devicePixelRatio нарисованы подписи
+// Заранее отрисованные подписи.
+// fillText округляет базовую линию до целого пикселя, и движущийся текст идёт «лесенкой», а сдвиг готовой
+// картинки на долю пикселя её размывает. Поэтому каждое имя заранее рисуется со всеми сдвигами на 1/4 пикселя,
+// и нужный вариант выводится точно по пиксельной сетке.
+const HINT_PHASES = 4;           // положений на один физический пиксель по каждой оси
+const hintLabels = new Map();    // имя -> { anchorX, anchorY, phases[сдвиг по Y][сдвиг по X] }
+let hintLabelsDpr = 0;           // под какой devicePixelRatio нарисованы подписи
 
 function hintsFont() {
     return `${hintsSettings.font_weight} ${hintsSettings.font_size}px '${hintsSettings.font_family}', sans-serif`;
 }
 
-// Поле вокруг текста в канвасе подписи, чтобы не обрезались выступающие части букв
-function hintLabelPadding() {
-    return Math.ceil(hintsSettings.font_size / 2);
+// Уменьшает крупный текст в HINT_PHASES раз, сдвигая его на (shiftX, shiftY) долей пикселя
+function downsampleHintLabel(source, width, height, shiftX, shiftY) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width + 1;    // +1 пиксель под сдвиг
+    canvas.height = height + 1;
+    const ctx = canvas.getContext('2d');
+    const image = ctx.createImageData(canvas.width, canvas.height);
+
+    for (let y = 0; y < source.height; y++) {
+        const outY = Math.floor((y + shiftY) / HINT_PHASES);
+        for (let x = 0; x < source.width; x++) {
+            const outX = Math.floor((x + shiftX) / HINT_PHASES);
+            image.data[(outY * canvas.width + outX) * 4 + 3] +=
+                source.data[(y * source.width + x) * 4 + 3] / (HINT_PHASES * HINT_PHASES);
+        }
+    }
+
+    ctx.putImageData(image, 0, 0);
+    ctx.globalCompositeOperation = 'source-in';   // красим получившийся силуэт в цвет текста
+    ctx.fillStyle = hintsSettings.color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas;
 }
 
 function getHintLabel(name) {
@@ -44,23 +65,53 @@ function getHintLabel(name) {
     let label = hintLabels.get(name);
     if (label) return label;
 
-    const padding = hintLabelPadding();
-    label = document.createElement('canvas');
-    const ctx = label.getContext('2d');
+    const fontSize = hintsSettings.font_size;
+    const padding = Math.ceil(fontSize / 2);   // поле, чтобы не обрезались выступающие части букв
+
+    const big = document.createElement('canvas');
+    const ctx = big.getContext('2d', { willReadFrequently: true });
     ctx.font = hintsFont();
-    label.width = Math.ceil((ctx.measureText(name).width + padding * 2) * dpr);
-    label.height = Math.ceil((hintsSettings.font_size + padding * 2) * dpr);
+    const width = Math.ceil((ctx.measureText(name).width + padding * 2) * dpr);
+    const height = Math.ceil((fontSize + padding * 2) * dpr);
+    const anchorX = Math.floor(width / 2);                    // середина текста, физические пиксели
+    const anchorY = Math.ceil((padding + fontSize) * dpr);    // нижний край текста
+    big.width = width * HINT_PHASES;
+    big.height = height * HINT_PHASES;
 
     // изменение размера канваса сбрасывает настройки контекста — задаём их после
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(dpr * HINT_PHASES, 0, 0, dpr * HINT_PHASES, anchorX * HINT_PHASES, anchorY * HINT_PHASES);
     ctx.font = hintsFont();
-    ctx.fillStyle = hintsSettings.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(name, label.width / dpr / 2, padding + hintsSettings.font_size);
+    ctx.fillText(name, 0, 0);
 
+    const source = ctx.getImageData(0, 0, big.width, big.height);
+    const phases = [];
+    for (let shiftY = 0; shiftY < HINT_PHASES; shiftY++) {
+        phases.push([]);
+        for (let shiftX = 0; shiftX < HINT_PHASES; shiftX++) {
+            phases[shiftY].push(downsampleHintLabel(source, width, height, shiftX, shiftY));
+        }
+    }
+
+    label = { anchorX, anchorY, phases };
     hintLabels.set(name, label);
     return label;
+}
+
+// Выводит подпись так, что середина её нижнего края попадает в точку (x, y) в CSS-пикселях
+function drawHintLabel(name, x, y) {
+    const { anchorX, anchorY, phases } = getHintLabel(name);
+    const stepsX = Math.round(x * graphics.dpr * HINT_PHASES);
+    const stepsY = Math.round(y * graphics.dpr * HINT_PHASES);
+    const pixelX = Math.floor(stepsX / HINT_PHASES);
+    const pixelY = Math.floor(stepsY / HINT_PHASES);
+
+    hintsCtx.save();
+    hintsCtx.setTransform(1, 0, 0, 1, 0, 0);
+    hintsCtx.drawImage(phases[stepsY - pixelY * HINT_PHASES][stepsX - pixelX * HINT_PHASES],
+        pixelX - anchorX, pixelY - anchorY);
+    hintsCtx.restore();
 }
 
 // Двигает непрозрачность к нужной со скоростью 1 / fade_duration
@@ -101,11 +152,7 @@ function drawPlanetsHints(elapsed, delta) {
         if (arrowReady) {
             hintsCtx.drawImage(hintArrowImage, screenX - arrow.width / 2, arrowTop, arrow.width, arrowHeight);
         }
-        const label = getHintLabel(name);
-        const labelWidth = label.width / dpr;
-        const textBottom = arrowTop - arrow.text_offset;
-        hintsCtx.drawImage(label, screenX - labelWidth / 2,
-            textBottom - hintLabelPadding() - hintsSettings.font_size, labelWidth, label.height / dpr);
+        drawHintLabel(name, screenX, arrowTop - arrow.text_offset);
     }
 }
 
