@@ -4,12 +4,13 @@ const orbitsCtx = orbitsCanvas.getContext('2d');
 let planetsData = {};
 let orbitSettings = { width: 1, transparency: 0, tailTransparency: 100 };
 
-// Из скольких дуг складывается орбита: чем больше, тем плавнее затухание
-const ORBIT_SEGMENTS = 120;
+// Из скольких точек задаётся затухание вдоль орбиты: чем больше, тем точнее
+const FADE_STOPS = 64;
 
 // Орбита рисуется как след планеты: сразу за планетой самая непрозрачная (transparency),
 // дальше назад по пути постепенно затухает до tail_transparency (перед самой планетой).
-// Рисуется дугами, а не градиентом: линии тоньше пикселя браузер заливает градиентом почти ровно.
+// Орбита — ОДНА замкнутая линия с коническим градиентом. Склеивать её из отдельных дуг нельзя:
+// на стыках тонких линий сглаживание ломается и орбита выглядит пиксельной.
 function drawOrbits(elapsed) {
     graphics.beginFrame(orbitsCtx);
     const cx = graphics.width / 2;
@@ -17,7 +18,6 @@ function drawOrbits(elapsed) {
 
     const headAlpha = 1 - orbitSettings.transparency / 100;       // 0 = непрозрачно, 100 = невидимо
     const tailAlpha = 1 - orbitSettings.tailTransparency / 100;
-    const step = Math.PI * 2 / ORBIT_SEGMENTS;
 
     orbitsCtx.save();
     // толщина не зависит от зума: width пикселей карты при зуме 1
@@ -33,15 +33,23 @@ function drawOrbits(elapsed) {
         const radiusY = size * (1 - ellipse);
         const planetT = planetAngle(planetsData[name], elapsed);  // где планета сейчас
 
-        orbitsCtx.strokeStyle = settings.color;
-        for (let i = 0; i < ORBIT_SEGMENTS; i++) {
-            // i = 0 — дуга сразу за планетой, последняя — прямо перед ней
-            const end = planetT - i * step;
-            orbitsCtx.globalAlpha = headAlpha + (tailAlpha - headAlpha) * i / (ORBIT_SEGMENTS - 1);
-            orbitsCtx.beginPath();
-            orbitsCtx.ellipse(cx, cy, radiusX, radiusY, angle, end - step, end);
-            orbitsCtx.stroke();
+        // Угол конического градиента — это направление из центра, а не параметр эллипса t,
+        // поэтому каждую точку затухания переводим из t в направление
+        const direction = t => Math.atan2(radiusY * Math.sin(t), radiusX * Math.cos(t));
+        const start = direction(planetT);
+        const gradient = orbitsCtx.createConicGradient(angle + start, cx, cy);
+        for (let i = 0; i <= FADE_STOPS; i++) {
+            // i = 0 — сразу перед планетой (хвост), последняя — сразу за ней (голова)
+            const turned = direction(planetT + i / FADE_STOPS * Math.PI * 2) - start;
+            const offset = i === FADE_STOPS ? 1 : ((turned / (Math.PI * 2)) % 1 + 1) % 1;
+            const alpha = tailAlpha + (headAlpha - tailAlpha) * i / FADE_STOPS;
+            gradient.addColorStop(offset, settings.color + Math.round(alpha * 255).toString(16).padStart(2, '0'));
         }
+
+        orbitsCtx.strokeStyle = gradient;
+        orbitsCtx.beginPath();
+        orbitsCtx.ellipse(cx, cy, radiusX, radiusY, angle, 0, Math.PI * 2);
+        orbitsCtx.stroke();
     }
     orbitsCtx.restore();
 }
