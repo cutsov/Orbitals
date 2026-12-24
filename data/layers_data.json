@@ -5,6 +5,7 @@
         "orbits",
         "aim",
         "planets",
-        "planet_aim"
+        "planet_aim",
+        "planets_hints"
     ]
 }
