@@ -3,5 +3,11 @@
     "font_weight": 600,
     "font_size": 12,
     "color": "#ffffff",
-    "offset": 5
+    
+    "arrow": {
+        "sprite_path": "assets/hint_arrow.svg",
+        "width": 10,
+        "offset": 0,
+        "text_offset": 1
+    }
 }
