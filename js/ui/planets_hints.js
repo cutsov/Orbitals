@@ -20,6 +20,49 @@ const hintArrowImage = new Image();
 let hintsSettings = null;
 let hintsAlpha = null;   // текущая непрозрачность 0..1 (null — ещё не было ни одного кадра)
 
+// Заранее отрисованные подписи: имя -> канвас.
+// fillText округляет базовую линию до целого пикселя, и движущийся текст идёт «лесенкой».
+// Картинку же drawImage сдвигает на доли пикселя, поэтому имя рисуется один раз и дальше двигается как спрайт.
+const hintLabels = new Map();
+let hintLabelsDpr = 0;   // под какой devicePixelRatio нарисованы подписи
+
+function hintsFont() {
+    return `${hintsSettings.font_weight} ${hintsSettings.font_size}px '${hintsSettings.font_family}', sans-serif`;
+}
+
+// Поле вокруг текста в канвасе подписи, чтобы не обрезались выступающие части букв
+function hintLabelPadding() {
+    return Math.ceil(hintsSettings.font_size / 2);
+}
+
+function getHintLabel(name) {
+    const dpr = graphics.dpr;
+    if (hintLabelsDpr !== dpr) {
+        hintLabels.clear();
+        hintLabelsDpr = dpr;
+    }
+    let label = hintLabels.get(name);
+    if (label) return label;
+
+    const padding = hintLabelPadding();
+    label = document.createElement('canvas');
+    const ctx = label.getContext('2d');
+    ctx.font = hintsFont();
+    label.width = Math.ceil((ctx.measureText(name).width + padding * 2) * dpr);
+    label.height = Math.ceil((hintsSettings.font_size + padding * 2) * dpr);
+
+    // изменение размера канваса сбрасывает настройки контекста — задаём их после
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = hintsFont();
+    ctx.fillStyle = hintsSettings.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(name, label.width / dpr / 2, padding + hintsSettings.font_size);
+
+    hintLabels.set(name, label);
+    return label;
+}
+
 // Двигает непрозрачность к нужной со скоростью 1 / fade_duration
 function updateHintsAlpha(delta) {
     const target = graphics.view.zoom > hintsSettings.max_zoom ? 0 : 1;
@@ -38,13 +81,9 @@ function drawPlanetsHints(elapsed, delta) {
     const { zoom, x, y } = graphics.view;
     const dpr = graphics.dpr;
 
-    // Текст рисуется прямо в пикселях экрана, поэтому зум камеры на него не влияет
+    // Подписи рисуются прямо в пикселях экрана, поэтому зум камеры на них не влияет
     hintsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    hintsCtx.font = `${hintsSettings.font_weight} ${hintsSettings.font_size}px '${hintsSettings.font_family}', sans-serif`;
     hintsCtx.globalAlpha = hintsAlpha;
-    hintsCtx.fillStyle = hintsSettings.color;
-    hintsCtx.textAlign = 'center';
-    hintsCtx.textBaseline = 'bottom';
 
     const arrow = hintsSettings.arrow;
     const arrowReady = hintArrowImage.complete && hintArrowImage.naturalWidth > 0;
@@ -62,7 +101,11 @@ function drawPlanetsHints(elapsed, delta) {
         if (arrowReady) {
             hintsCtx.drawImage(hintArrowImage, screenX - arrow.width / 2, arrowTop, arrow.width, arrowHeight);
         }
-        hintsCtx.fillText(name, screenX, arrowTop - arrow.text_offset);
+        const label = getHintLabel(name);
+        const labelWidth = label.width / dpr;
+        const textBottom = arrowTop - arrow.text_offset;
+        hintsCtx.drawImage(label, screenX - labelWidth / 2,
+            textBottom - hintLabelPadding() - hintsSettings.font_size, labelWidth, label.height / dpr);
     }
 }
 
@@ -70,8 +113,11 @@ Promise.all([
     fetch('data/objects/ui/planets_hints_data.json').then(response => response.json()),
     graphics.ready,
     player.ready
-]).then(([settings]) => {
+]).then(async ([settings]) => {
     hintsSettings = settings;
+    // подписи кэшируются, поэтому шрифт должен загрузиться до первой отрисовки
+    // (если не загрузится — нарисуются запасным)
+    await document.fonts.load(hintsFont()).catch(() => {});
     hintArrowImage.src = settings.arrow.sprite_path;
     gameTimer.onTick(drawPlanetsHints);
 });
