@@ -6,6 +6,25 @@ const ORBIT_PERIOD = 360;           // игровое время, за кото�
 
 let planets = {};            // name -> { data, orbit, image }
 
+// Пауза движения планет (кнопка — js/ui/pause.js). Останавливает только планеты: player.time и остальные
+// слои идут дальше. После паузы планеты продолжают с того же места.
+const planetsPause = {
+    paused: false,
+    _frozenTime: 0,      // время планет в момент паузы
+    _skippedTime: 0,     // сколько времени планеты простояли за все прошлые паузы
+
+    toggle() {
+        if (this.paused) this._skippedTime = player.time - this._frozenTime;
+        else this._frozenTime = player.time - this._skippedTime;
+        this.paused = !this.paused;
+    },
+
+    // Время, по которому считается положение планет
+    time() {
+        return this.paused ? this._frozenTime : player.time - this._skippedTime;
+    }
+};
+
 // Позиция точки на орбите (та же эллипсная формула, что и в orbits.js)
 // settings — орбита планеты из data/objects/orbits_data.json
 function orbitPosition(settings, t, cx, cy) {
@@ -25,10 +44,10 @@ function orbitPosition(settings, t, cx, cy) {
     };
 }
 
-// Угол планеты на орбите по текущему времени игрока (player.time, js/player.js)
+// Угол планеты на орбите по времени планет (player.time из js/player.js за вычетом пауз)
 function planetAngle(data) {
     const speed = parseFloat(data.planet_settings.speed);   // кругов орбиты за ORBIT_PERIOD игрового времени
-    return player.time * speed * Math.PI * 2 / ORBIT_PERIOD;
+    return planetsPause.time() * speed * Math.PI * 2 / ORBIT_PERIOD;
 }
 
 function drawPlanets() {

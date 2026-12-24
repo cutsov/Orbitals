@@ -1,0 +1,7 @@
+{
+    "pause_sprite_path": "assets/ui/pause.svg",
+    "continue_sprite_path": "assets/ui/continue.svg",
+    "size": 30,
+    "offset_x": 16,
+    "offset_y": 16
+}
