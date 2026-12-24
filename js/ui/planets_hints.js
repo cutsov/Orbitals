@@ -1,6 +1,8 @@
 // Имена планет: над каждой планетой всегда подписано её имя, между планетой и именем — стрелка.
 // Размеры и отступы не зависят от зума, подпись и стрелка следуют за планетой.
 // Настройки (data/objects/ui/planets_hints_data.json):
+//   max_zoom  — подписи и стрелки видны, пока зум камеры не больше этого значения
+//               (1 = карта целиком, пределы зума — data/objects/camera_data.json)
 //   font_family, font_weight — шрифт (подключается в styles.css)
 //   font_size — высота шрифта в пикселях экрана
 //   color     — цвет текста
@@ -17,7 +19,8 @@ const hintArrowImage = new Image();
 let hintsSettings = null;
 
 function drawPlanetsHints() {
-    graphics.beginFrame(hintsCtx);
+    graphics.beginFrame(hintsCtx);   // очищает слой, даже если подписи скрыты
+    if (graphics.view.zoom > hintsSettings.max_zoom) return;
 
     const { scale, left, top } = graphics.layout();
     const { zoom, x, y } = graphics.view;
