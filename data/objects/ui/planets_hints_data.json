@@ -7,7 +7,7 @@
     "color": "#ffffff",
     
     "arrow": {
-        "sprite_path": "assets/hint_arrow.svg",
+        "sprite_path": "assets/ui/hint_arrow.svg",
         "width": 10,
         "offset": 0,
         "text_offset": 1

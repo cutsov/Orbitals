@@ -1,6 +1,6 @@
 {
     "min_distance": 20,
-    "sprite_path": "assets/planet_aim.svg",
+    "sprite_path": "assets/ui/planet_aim.svg",
     "sprite_size": 15,
 
     "rangefinder":{
