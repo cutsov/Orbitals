@@ -8,6 +8,9 @@
 //   choosed_planet — выбранная планета (имя из planets_data.json).
 //     Выбрать можно только планету с "playable": true; иначе choosed_planet = null.
 //   time_factor — множитель времени движения планет: 1 = обычная скорость, 0.5 = вдвое медленнее.
+//     Если задано значение, оно действует всё время и start_time_factor не учитывается.
+//   start_time_factor — множитель времени, с которым игра начинается при запуске, когда
+//     time_factor свободный ("any"); дальше его можно менять ползунком.
 //   start_time — время (секунды игрового времени), с которого игра начинается при запуске.
 //   time — текущее игровое время. При "any" начинается со start_time и растёт каждый тик таймера
 //     с учётом time_factor.
@@ -17,7 +20,8 @@ const player = {
     choosed_planet: null,
     start_time: 0,
     time: null,             // при "any" после загрузки равно start_time
-    time_factor: 1
+    start_time_factor: 1,
+    time_factor: null       // при "any" после загрузки равно start_time_factor
 };
 
 let playablePlanets = new Set();   // имена планет с playable: true
@@ -67,6 +71,7 @@ player.ready = Promise.all([
 ]).then(([playerData, planetsData]) => {
     playablePlanets = new Set(Object.keys(planetsData).filter(name => planetsData[name].playable === true));
     applyPlayerData(playerData);
+    if (!isFixed('time_factor')) player.time_factor = player.start_time_factor;
     if (!isFixed('time')) {
         player.time = player.start_time;
         // подписка раньше отрисовки: все слои ждут player.ready, поэтому видят уже обновлённое время
