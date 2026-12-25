@@ -37,7 +37,7 @@ function createPauseButton(settings) {
     function update() {
         const name = planetsPause.paused ? 'continue' : 'pause';
         icon.src = settings[name + (hovered ? '_filled' : '') + '_sprite_path'];
-        const label = planetsPause.paused ? 'Продолжить' : 'Пауза';
+        const label = planetsPause.paused ? '' : '';
         button.title = label;
         button.setAttribute('aria-label', label);
     }
