@@ -27,7 +27,7 @@ function createSpeedSlider(settings) {
         width: settings.width + 'px',
         height: settings.height + 'px',
         userSelect: 'none',
-        zIndex: graphics.canvases.length    // поверх всех слоёв
+        zIndex: graphics.uiZIndex('speed_slider')
     });
 
     // картинка, растянутая ровно в заданный размер

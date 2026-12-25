@@ -20,7 +20,7 @@ function createPauseButton(settings) {
         border: 'none',
         background: 'none',
         cursor: 'pointer',
-        zIndex: graphics.canvases.length    // поверх всех слоёв
+        zIndex: graphics.uiZIndex('pause')
     });
 
     const icon = document.createElement('img');

@@ -1,11 +1,18 @@
 {
-    "render_order": [
-        "background",
-        "sun",
-        "orbits",
-        "aim",
-        "planets",
-        "planet_aim",
-        "planets_hints"
-    ]
+    "render_order": {
+        "map": [
+            "background",
+            "sun",
+            "orbits",
+            "rangefinder",
+            "planets",
+            "planet_aim",
+            "planets_hints"
+        ],
+
+        "ui": [
+            "pause",
+            "speed_slider"
+        ]
+    }
 }

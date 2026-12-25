@@ -1,14 +1,14 @@
 // Выбор планеты наведением: при наведении курсора на планету на неё ставится прицел и рисуется отрезок
 // от планеты игрока (player.choosed_planet, js/player.js) до планеты под курсором.
-// Отрезок рисуется на слое 'aim', прицел — на слое 'planet_aim', каждый тик таймера
+// Отрезок рисуется на слое 'rangefinder', прицел — на слое 'planet_aim', каждый тик таймера
 // (высота слоёв — data/layers_data.json).
 // Настройки (data/objects/ui/planet_aim_data.json):
 //   min_distance — на каком расстоянии от центра планеты (в пикселях экрана) курсор уже выбирает её.
 //     Не зависит от зума. Сама планета выбирается всегда, даже если min_distance меньше её радиуса.
 //   sprite_path — картинка прицела.
 //   sprite_size — сторона прицела в пикселях экрана. Не зависит от зума и размера планеты.
-const aimCanvas = document.getElementById('aim');
-const aimCtx = aimCanvas.getContext('2d');
+const rangefinderCanvas = document.getElementById('rangefinder');
+const rangefinderCtx = rangefinderCanvas.getContext('2d');
 const planetAimCanvas = document.getElementById('planet_aim');
 const planetAimCtx = planetAimCanvas.getContext('2d');
 
@@ -51,7 +51,7 @@ function drawAimSprite(pos) {
 }
 
 function drawAim() {
-    graphics.beginFrame(aimCtx);
+    graphics.beginFrame(rangefinderCtx);
     graphics.beginFrame(planetAimCtx);
     hoveredPlanet = null;
     if (!aimMouse.inside) return;
@@ -75,7 +75,7 @@ function drawAim() {
     const to = aimPlanetPos(hoveredPlanet);
     const own = player.choosed_planet;
     if (own && planets[own] && hoveredPlanet !== own) {
-        drawRangefinder(aimCtx, aimPlanetPos(own), to, rangefinderStyle);
+        drawRangefinder(rangefinderCtx, aimPlanetPos(own), to, rangefinderStyle);
     }
     drawAimSprite(to);
 }

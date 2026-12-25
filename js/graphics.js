@@ -1,9 +1,13 @@
 // Графические настройки проекта (data/game_settings.json -> graphics_settings):
 //   resolution — размер КАРТЫ в «пикселях карты», формат "ШИРИНАxВЫСОТА" (игровые координаты)
 //   max_fps    — ограничение частоты кадров
-// Порядок слоёв (data/layers_data.json -> render_order): id канвасов снизу вверх —
-//   первый рисуется в самом низу, последний поверх всех. Порядок <canvas> в index.html не важен.
-//   Новый слой нужно добавить в index.html, в graphics.canvases и в render_order.
+// Порядок отрисовки (data/layers_data.json -> render_order): сначала вся карта, поверх неё — интерфейс.
+//   Внутри каждого списка порядок снизу вверх: первый в самом низу, последний поверх остальных.
+//   map — слои карты (id канвасов). Сюда же входит UI, привязанный к объектам карты и рисуемый внутри неё
+//         (rangefinder, planet_aim, planets_hints). Порядок <canvas> в index.html не важен.
+//         Новый слой нужно добавить в index.html, в graphics.canvases и в render_order.map.
+//   ui  — элементы интерфейса поверх всей карты. Новый элемент нужно добавить в graphics.uiElements
+//         и в render_order.ui, а его zIndex брать из graphics.uiZIndex(имя).
 //
 // ТЕХНОЛОГИЯ РЕНДЕРА (обязательна для всех новых слоёв/объектов):
 //   * Канвасы всегда равны реальному размеру окна в физических пикселях (с учётом devicePixelRatio).
@@ -20,7 +24,9 @@ const graphics = {
     height: 0,
     maxFps: 0,
     dpr: 1,
-    canvases: ['background', 'sun', 'orbits', 'planets', 'aim', 'planet_aim', 'planets_hints'].map(id => document.getElementById(id)),
+    canvases: ['background', 'sun', 'orbits', 'rangefinder', 'planets', 'planet_aim', 'planets_hints'].map(id => document.getElementById(id)),
+    uiElements: ['pause', 'speed_slider'],
+    _uiOrder: [],
     ready: null,
     view: { zoom: 1, x: 0, y: 0 },   // состояние камеры (пишет camera.js)
     _listeners: [],
@@ -71,13 +77,23 @@ const graphics = {
         this._emit();
     },
 
-    // Расставляет канвасы по высоте в порядке render_order (первый — самый нижний)
+    // Расставляет канвасы карты по высоте и запоминает порядок интерфейса над ними
     applyLayerOrder(order) {
-        const ids = this.canvases.map(canvas => canvas.id);
-        if (!Array.isArray(order) || order.length !== ids.length || !ids.every(id => order.includes(id))) {
-            throw new Error('layers_data: render_order должен содержать каждый слой ровно один раз: ' + ids.join(', '));
-        }
-        for (const canvas of this.canvases) canvas.style.zIndex = order.indexOf(canvas.id);
+        const check = (list, names, key) => {
+            if (!Array.isArray(list) || list.length !== names.length || !names.every(name => list.includes(name))) {
+                throw new Error(`layers_data: render_order.${key} должен содержать каждый элемент ровно один раз: ` +
+                    names.join(', '));
+            }
+        };
+        check(order?.map, this.canvases.map(canvas => canvas.id), 'map');
+        check(order?.ui, this.uiElements, 'ui');
+        for (const canvas of this.canvases) canvas.style.zIndex = order.map.indexOf(canvas.id);
+        this._uiOrder = order.ui;
+    },
+
+    // Высота элемента интерфейса: всегда выше любого слоя карты
+    uiZIndex(name) {
+        return this.canvases.length + this._uiOrder.indexOf(name);
     },
 
     // Канвас = окно в физических пикселях
