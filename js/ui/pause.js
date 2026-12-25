@@ -1,10 +1,12 @@
 // Кнопка паузы движения планет в левом верхнем углу (само состояние паузы — planetsPause, js/planets_control.js).
-// Пока планеты движутся, на кнопке значок паузы, на паузе — значок продолжения.
+// Пока планеты движутся, на кнопке значок паузы, на паузе — значок продолжения. При наводке — залитый значок.
 // Настройки (data/objects/ui/pause_data.json), размеры в пикселях экрана — от зума не зависят:
-//   pause_sprite_path    — картинка кнопки, пока планеты движутся
-//   continue_sprite_path — картинка кнопки на паузе
-//   size                 — сторона кнопки
-//   offset_x, offset_y   — отступ от левого и верхнего края окна
+//   pause_sprite_path           — картинка кнопки, пока планеты движутся
+//   pause_filled_sprite_path    — она же при наводке
+//   continue_sprite_path        — картинка кнопки на паузе
+//   continue_filled_sprite_path — она же при наводке
+//   size                        — сторона кнопки
+//   offset_x, offset_y          — отступ от левого и верхнего края окна
 function createPauseButton(settings) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -26,11 +28,15 @@ function createPauseButton(settings) {
     Object.assign(icon.style, { display: 'block', width: '100%', height: '100%' });
     button.append(icon);
 
-    // обе картинки грузятся заранее, чтобы значок менялся без мигания
-    new Image().src = settings.continue_sprite_path;
+    // все картинки грузятся заранее, чтобы значок менялся без мигания
+    for (const path of [settings.pause_filled_sprite_path, settings.continue_sprite_path,
+        settings.continue_filled_sprite_path]) new Image().src = path;
+
+    let hovered = false;
 
     function update() {
-        icon.src = planetsPause.paused ? settings.continue_sprite_path : settings.pause_sprite_path;
+        const name = planetsPause.paused ? 'continue' : 'pause';
+        icon.src = settings[name + (hovered ? '_filled' : '') + '_sprite_path'];
         const label = planetsPause.paused ? 'Продолжить' : 'Пауза';
         button.title = label;
         button.setAttribute('aria-label', label);
@@ -38,6 +44,14 @@ function createPauseButton(settings) {
 
     // нажатие на кнопку не должно начинать перетаскивание карты (js/camera.js)
     button.addEventListener('pointerdown', event => event.stopPropagation());
+    button.addEventListener('pointerenter', () => {
+        hovered = true;
+        update();
+    });
+    button.addEventListener('pointerleave', () => {
+        hovered = false;
+        update();
+    });
     button.addEventListener('click', () => {
         planetsPause.toggle();
         update();
