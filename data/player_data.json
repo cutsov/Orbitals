@@ -3,5 +3,6 @@
     "start_time": 0,
     "time": "any",
     "start_time_factor": 1,
-    "time_factor": "any"
+    "time_factor": "any",
+    "research_percentage": "any"
 }
