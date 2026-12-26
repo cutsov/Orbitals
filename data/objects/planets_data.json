@@ -3,11 +3,7 @@
         "id": 0,
         "playable": true,
         "sprite_path": "assets/planets_assets/erekir.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 4,
             "speed": 1
@@ -18,11 +14,7 @@
         "id": 1,
         "playable": false,
         "sprite_path": "assets/planets_assets/pyros.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 3,
             "speed": 0.9
@@ -33,11 +25,7 @@
         "id": 2,
         "playable": false,
         "sprite_path": "assets/planets_assets/nova.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 4,
             "speed": 0.8
@@ -48,11 +36,7 @@
         "id": 3,
         "playable": true,
         "sprite_path": "assets/planets_assets/serpulo.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 4.5,
             "speed": 0.7
@@ -63,11 +47,7 @@
         "id": 4,
         "playable": false,
         "sprite_path": "assets/planets_assets/astra.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 3,
             "speed": 0.6
@@ -78,11 +58,7 @@
         "id": 5,
         "playable": false,
         "sprite_path": "assets/planets_assets/jupiter.svg",
-        "planet_info": {
-            "type": "",
-            "resources": [],
-            "ships": []
-        },
+        "planet_info": "",
         "planet_settings": {
             "size": 9,
             "speed": 0.5
