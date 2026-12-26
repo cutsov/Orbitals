@@ -6,10 +6,10 @@
     "time_factor": "any",
     "research": {
         "Erekir": "any",
-        "Pyros": "any",
-        "Nova": "any",
+        "Pyros": 0,
+        "Nova": 0,
         "Serpulo": "any",
-        "Astra": "any",
-        "Jupiter": "any"
+        "Astra": 0,
+        "Jupiter": 0
     }
 }

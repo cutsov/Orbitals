@@ -1,0 +1,13 @@
+{
+    "frame_sprite_path": "assets/ui/planet_info/frame.svg",
+    "width": 320,
+    "offset_x": 16,
+    "offset_y": 16,
+
+    "font_family": "Nunito",
+    "color": "#ffffff",
+    "accent_color": "#80ff00",
+
+    "badge_text": "YOUR PLANET",
+    "research_text": "Research:"
+}

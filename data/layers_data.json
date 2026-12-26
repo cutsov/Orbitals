@@ -12,7 +12,8 @@
 
         "ui": [
             "pause",
-            "speed_slider"
+            "speed_slider",
+            "planet_info"
         ]
     }
 }

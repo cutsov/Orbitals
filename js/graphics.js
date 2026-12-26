@@ -25,7 +25,7 @@ const graphics = {
     maxFps: 0,
     dpr: 1,
     canvases: ['background', 'sun', 'orbits', 'rangefinder', 'planets', 'planet_aim', 'planets_hints'].map(id => document.getElementById(id)),
-    uiElements: ['pause', 'speed_slider'],
+    uiElements: ['pause', 'speed_slider', 'planet_info'],
     _uiOrder: [],
     ready: null,
     view: { zoom: 1, x: 0, y: 0 },   // состояние камеры (пишет camera.js)
