@@ -3,7 +3,7 @@
         "id": 0,
         "playable": true,
         "sprite_path": "assets/planets_assets/erekir.svg",
-        "planet_info": "",
+        "planet_info": "A hot planet rich in beryllium and tungsten. Its valuable resources fuel industrial development, while harsh conditions make efficient mining essential.",
         "planet_settings": {
             "size": 4,
             "speed": 1
@@ -14,7 +14,7 @@
         "id": 1,
         "playable": false,
         "sprite_path": "assets/planets_assets/pyros.svg",
-        "planet_info": "",
+        "planet_info": "Extremely hot planet rich in beryllium, tungsten, and thorium. Its harsh environment and valuable resources make it a crucial industrial mining world.",
         "planet_settings": {
             "size": 3,
             "speed": 0.9
@@ -25,7 +25,7 @@
         "id": 2,
         "playable": false,
         "sprite_path": "assets/planets_assets/nova.svg",
-        "planet_info": "",
+        "planet_info": "A versatile planet rich in tungsten, titanium, and thorium. Its diverse resources and vast buildable terrain, larger than that of most planets, make it ideal for industrial expansion.",
         "planet_settings": {
             "size": 4,
             "speed": 0.8
@@ -36,7 +36,7 @@
         "id": 3,
         "playable": true,
         "sprite_path": "assets/planets_assets/serpulo.svg",
-        "planet_info": "",
+        "planet_info": "A cold planet rich in lead and titanium. Its harsh climate shapes the environment, while its mineral deposits provide essential resources for industrial development.",
         "planet_settings": {
             "size": 4.5,
             "speed": 0.7
@@ -47,7 +47,7 @@
         "id": 4,
         "playable": false,
         "sprite_path": "assets/planets_assets/astra.svg",
-        "planet_info": "",
+        "planet_info": "A resource-rich planet containing lead, titanium, and thorium. Its abundant mineral deposits support industrial production, while its resources make ship construction significantly cheaper.",
         "planet_settings": {
             "size": 3,
             "speed": 0.6
@@ -58,7 +58,7 @@
         "id": 5,
         "playable": false,
         "sprite_path": "assets/planets_assets/jupiter.svg",
-        "planet_info": "",
+        "planet_info": "A massive gas giant serving as the final destination. It functions as a major refueling station for interplanetary vessels.",
         "planet_settings": {
             "size": 9,
             "speed": 0.5

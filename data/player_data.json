@@ -4,5 +4,12 @@
     "time": "any",
     "start_time_factor": 1,
     "time_factor": "any",
-    "research_percentage": "any"
+    "research": {
+        "Erekir": "any",
+        "Pyros": "any",
+        "Nova": "any",
+        "Serpulo": "any",
+        "Astra": "any",
+        "Jupiter": "any"
+    }
 }

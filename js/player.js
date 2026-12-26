@@ -14,8 +14,10 @@
 //   start_time — время (секунды игрового времени), с которого игра начинается при запуске.
 //   time — текущее игровое время. При "any" начинается со start_time и растёт каждый тик таймера
 //     с учётом time_factor.
-//   research_percentage — процент исследования каждой планеты: имя планеты -> число от 0 до 100.
-//     При "any" все планеты начинают с 0, дальше значения меняет код через player.setResearch.
+//   research — процент исследования каждой планеты: имя планеты -> число от 0 до 100 или "any".
+//     Правило то же, но для каждой планеты отдельно: число фиксирует процент этой планеты,
+//     при "any" (или если планеты нет в списке) она начинает с 0, дальше процент меняет код
+//     через player.setResearch.
 const PLAYER_ANY = 'any';
 
 const player = {
@@ -24,7 +26,7 @@ const player = {
     time: null,             // при "any" после загрузки равно start_time
     start_time_factor: 1,
     time_factor: null,      // при "any" после загрузки равно start_time_factor
-    research_percentage: {} // после загрузки содержит все планеты
+    research: {}            // после загрузки содержит все планеты
 };
 
 let playablePlanets = new Set();   // имена планет с playable: true
@@ -44,14 +46,26 @@ function choosePlanet(name) {
     return ok;
 }
 
+function clampPercent(percent) {
+    return Math.min(100, Math.max(0, percent));
+}
+
 // Меняет процент исследования планеты, значение ограничивается диапазоном 0..100.
 // Возвращает true, если изменение принято (нет — если планета неизвестна, значение не число
-// или параметр зафиксирован файлом)
+// или процент этой планеты зафиксирован файлом)
 function setResearch(name, percent) {
-    if (isFixed('research_percentage')) return false;
-    if (!Object.hasOwn(player.research_percentage, name) || !Number.isFinite(percent)) return false;
-    player.research_percentage[name] = Math.min(100, Math.max(0, percent));
+    const property = Object.getOwnPropertyDescriptor(player.research, name);
+    if (!property?.writable || !Number.isFinite(percent)) return false;
+    player.research[name] = clampPercent(percent);
     return true;
+}
+
+// Фиксирует проценты тех планет, для которых в файле задано число
+function applyResearch(research) {
+    for (const name in research) {
+        if (!Object.hasOwn(player.research, name) || !Number.isFinite(research[name])) continue;
+        Object.defineProperty(player.research, name, { value: clampPercent(research[name]), writable: false });
+    }
 }
 
 // Замораживает и вложенные объекты/массивы, чтобы их нельзя было поменять изнутри
@@ -66,6 +80,10 @@ function deepFreeze(value) {
 // Применяет данные из файла к player по правилу из шапки
 function applyPlayerData(data) {
     for (const key in data) {
+        if (key === 'research') {   // разбирается по планетам, сам объект остаётся изменяемым
+            applyResearch(data[key]);
+            continue;
+        }
         if (data[key] === PLAYER_ANY) {
             if (!(key in player)) player[key] = null;
             continue;
@@ -84,8 +102,8 @@ player.ready = Promise.all([
     fetch('data/objects/planets_data.json').then(response => response.json())
 ]).then(([playerData, planetsData]) => {
     playablePlanets = new Set(Object.keys(planetsData).filter(name => planetsData[name].playable === true));
-    // сначала 0 для всех планет; значение из файла, если оно задано, заменит этот объект
-    player.research_percentage = Object.fromEntries(Object.keys(planetsData).map(name => [name, 0]));
+    // сначала 0 для всех планет; числа из файла заменят и зафиксируют значения
+    player.research = Object.fromEntries(Object.keys(planetsData).map(name => [name, 0]));
     applyPlayerData(playerData);
     if (!isFixed('time_factor')) player.time_factor = player.start_time_factor;
     if (!isFixed('time')) {
